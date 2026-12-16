@@ -1,6 +1,10 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "strict": true
+    "strict": true,
+    // Node's test runner needs its own types, and tests import "./engine.ts" with the
+    // extension because that is what Node's TypeScript support resolves.
+    "types": ["node", "react"],
+    "allowImportingTsExtensions": true
   }
 }

@@ -59,36 +59,54 @@ export function dailyStreak(todayKey: string, points: PointsByDay): number {
   return streak;
 }
 
-/** Start of the week (Sunday) for a day key. */
-function weekStart(key: string): string {
-  const d = keyToDate(key);
-  return addDays(key, -d.getDay());
+type Period = 'week' | 'month';
+
+/** First day of the week (Sunday) or month holding a day key. */
+function periodStart(kind: Period, key: string): string {
+  return kind === 'week' ? weekStartKey(key) : `${key.slice(0, 7)}-01`;
+}
+
+/** Last day of the week or month that starts on this key. */
+function periodEnd(kind: Period, startKey: string): string {
+  if (kind === 'week') return addDays(startKey, 6);
+  const [y, m] = startKey.split('-').map(Number);
+  return `${y}-${pad(m)}-${pad(new Date(y, m, 0).getDate())}`;
+}
+
+/** First day of the week or month before the one starting on this key. */
+function previousPeriodStart(kind: Period, startKey: string): string {
+  if (kind === 'week') return addDays(startKey, -7);
+  const [y, m] = startKey.split('-').map(Number);
+  const d = new Date(y, m - 2, 1);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`;
 }
 
 /**
- * PLACEHOLDER RULE (still an open question in the spec):
- * consecutive weeks or months with at least one point logged.
+ * Weeks or months in a row with no zero-point day: the same rule as the daily
+ * streak, one size up.
+ *
+ * A period still in progress is judged only on the days that have already
+ * happened, so today never counts against you. A current period that has already
+ * missed a day stops counting itself but leaves the finished periods behind it
+ * standing, exactly as the daily streak treats a quiet today.
  */
-export function periodStreak(kind: 'week' | 'month', todayKey: string, points: PointsByDay): number {
-  const periodOf = (key: string) => (kind === 'week' ? weekStart(key) : key.slice(0, 7));
-  const previous = (period: string) => {
-    if (kind === 'week') return addDays(period, -7);
-    const [y, m] = period.split('-').map(Number);
-    const d = new Date(y, m - 2, 1);
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+export function periodStreak(kind: Period, todayKey: string, points: PointsByDay): number {
+  const isClean = (startKey: string) => {
+    if (startKey > todayKey) return false;
+    const end = periodEnd(kind, startKey);
+    const last = end > todayKey ? todayKey : end;
+    for (let day = startKey; day <= last; day = addDays(day, 1)) {
+      if ((points[day] ?? 0) <= 0) return false;
+    }
+    return true;
   };
 
-  const active = new Set<string>();
-  for (const [key, pts] of Object.entries(points)) {
-    if (pts > 0) active.add(periodOf(key));
-  }
-
-  let period = periodOf(todayKey);
-  if (!active.has(period)) period = previous(period);
+  let start = periodStart(kind, todayKey);
+  if (!isClean(start)) start = previousPeriodStart(kind, start);
   let streak = 0;
-  while (active.has(period)) {
+  while (isClean(start)) {
     streak += 1;
-    period = previous(period);
+    start = previousPeriodStart(kind, start);
   }
   return streak;
 }

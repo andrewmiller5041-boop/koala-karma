@@ -141,9 +141,20 @@ The app can run entirely on the phone with no server or account needed.
 
 ## Open questions
 
-- [ ] What do weekly and monthly streaks count: consecutive weeks or months with no zero-point day, or something else?
-- [ ] Can users add their own custom kind actions?
-- [ ] Can the same action be logged more than once a day (for example, three compliments)?
-- [ ] How many daytime kindness prompts, and at what times?
-- [ ] Final app name
-- [ ] Pricing: $4.99 upfront, or free to try with a $4.99 unlock?
+All of the questions this spec opened have since been answered. They are kept here
+with their answers so they are not asked twice. `CLAUDE.md` holds the current rules
+and wins wherever it and this document disagree.
+
+- [x] **What do weekly and monthly streaks count?** Weeks or months in a row with no
+  zero-point day, the same rule as the daily streak one size up. A period still in
+  progress is judged only on the days that have already happened.
+- [x] **Can users add their own custom kind actions?** Yes, worth 1, 2 or 5 points,
+  added from the Log karma screen and managed in Settings.
+- [x] **Can the same action be logged more than once a day?** Yes, with no cap. Three
+  compliments is three points.
+- [x] **How many daytime kindness prompts, and at what times?** One daily karma idea,
+  at a user-chosen hour from 8 AM to noon, plus the goal nudge between 3 and 8 PM
+  that is only sent when the user is still under their goal.
+- [x] **Final app name?** Koala Karma.
+- [x] **Pricing?** Free download with a 7-day trial, then a one-time $4.99 unlock. After
+  the trial, logging karma stays free forever.

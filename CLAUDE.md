@@ -9,7 +9,7 @@ Koala Karma is an iPhone app (Expo / React Native, TypeScript) that rewards ever
 ## Commands
 
 - `npm install`, then `npx expo start` and scan the QR code with Expo Go on an iPhone
-- `npx tsc --noEmit` (typecheck) and `npx expo lint` (lint): run both before calling any task done
+- `npx tsc --noEmit` (typecheck), `npx expo lint` (lint) and `npm test` (engine rules): run all three before calling any task done
 - `npx expo export --platform web` builds the web preview used for quick visual checks
 
 ## Where things live
@@ -17,6 +17,7 @@ Koala Karma is an iPhone app (Expo / React Native, TypeScript) that rewards ever
 - `App.tsx`: loads saved data, computes goals and streaks, handles logging, undo, badges, celebrations, trial and screen switching (simple state navigation, not Expo Router)
 - `src/actions.ts`: the 36 built-in actions, categories, icons and colors
 - `src/engine.ts`: day keys (local "YYYY-MM-DD"), streak, weekly goal, badge, trial and daily-idea rules
+- `src/engine.test.ts`: tests for those rules. Node runs TypeScript directly, so there is no test framework or transform to maintain. Tests import `./engine.ts` with the extension because that is what Node resolves, which is why tsconfig sets `allowImportingTsExtensions`
 - `src/storage.ts`: AsyncStorage keys and Settings defaults (on-device only)
 - `src/notifications.ts`: local reminders, rebuilt for the next 7 days on every change
 - `src/purchases.ts`: PLACEHOLDER for the $4.99 unlock, not connected to the App Store yet
@@ -35,6 +36,7 @@ These are the latest decisions. Where `docs/product-spec.md` says something diff
 - Weekly goal: 25 points per calendar week, Sunday to Saturday, counted in points.
 - Points: most actions 1; paying for someone's coffee or meal 2; donating (any amount), volunteering and giving blood 5; sharing the app with a friend 10. Users can add their own actions worth 1, 2 or 5.
 - Streak: breaks only on a day with zero points. Days end at 11:59 PM local time.
+- Weeks and months on Home: weeks or months in a row with no zero-point day, the same rule one size up. A period still in progress is judged only on the days that have already happened, so today never counts against you, and a current period that has already missed a day leaves the finished periods behind it standing.
 - Badges: 7 days, then every 30 days (30, 60, 90...). Each is earned once and kept. Month badges add 10 bonus points and a bigger celebration. Badges unlock outfits: bow (7), sunglasses (30), beanie (60), crown (90), flower (120).
 - Share with a friend: 10 karma, from a card on Home and a Tell a friend row in Settings. Earned every time, with no cap, but only when the share sheet reports a real share, so dismissing it earns nothing. `SHARE_ACTION` is deliberately kept out of `ACTIONS`, so it is not a tile in Log karma and never becomes the daily idea. Repeat sharing can run up karma, goals, the weekly goal and streaks: that is the decided behaviour, not a bug.
 - Reminders: goal nudge at a user-chosen hour (3 to 8 PM), only if under the goal; daily idea at 8 AM to noon. Tone is always cheerful, never guilt.
@@ -46,7 +48,6 @@ These are the latest decisions. Where `docs/product-spec.md` says something diff
 ## Open items
 
 - Connect `src/purchases.ts` to a real in-app purchase library (for example RevenueCat) and test in a development build.
-- Weekly and monthly streak counts on Home use a placeholder rule (any points that week or month).
 - Support email is koalakarmasupport@gmail.com, now filled into `docs/privacy.html` and reachable in the app from Settings, Contact support. The public copy in the `koala-karma-site` repo still needs the same edit, and App Store Connect needs a Support URL, which Apple wants as an http(s) page rather than a mailto link.
 - `APP_LINK` in `src/share.ts` is empty. The App Store link only exists once the app is in App Store Connect; until then the share goes out as a message with no link.
 - Not built yet: Home Screen widget, professional koala artwork.
