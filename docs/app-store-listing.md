@@ -1,0 +1,85 @@
+# Koala Karma App Store listing
+
+Dec 16, 2026 · @Andrew Miller
+
+Copy for the App Store Connect listing. Character limits are as I understand Apple's current rules; App Store Connect shows the live count as you paste.
+
+## Listing basics
+
+| Field | Value | Limit |
+| --- | --- | --- |
+| App name | Koala Karma | 30 characters |
+| Subtitle | Do good. Watch your koala glow | 30 characters (this is exactly 30) |
+| Primary category | Lifestyle |  |
+| Secondary category | Health & Fitness |  |
+| Price | Free, with an in-app purchase |  |
+| In-app purchase | Koala Karma Unlock, $4.99, non-consumable |  |
+| Age rating | 4+ (no objectionable content) |  |
+| Support URL | Needed: a web page or email contact |  |
+| Privacy policy URL | Needed: link to the hosted privacy policy |  |
+
+## Promotional text and description
+
+**Promotional text** (170 characters max, can be changed anytime without a new review):
+
+Small acts of kindness add up. Log the good you do each day, build your streak, earn badges and watch your koala light up. Try it free for 7 days.
+
+**Description:**
+
+Koala Karma turns everyday kindness into a happy little habit.
+
+Hold a door. Text a friend. Drink some water. Volunteer at a food bank. Every kind, healthy or generous thing you do earns karma points, and your koala gets happier and glows brighter with each one.
+
+HOW IT WORKS
+
+- Name your koala and pick a daily goal that feels doable.
+- Tap Log karma and choose from Kindness, Health and Charity, or add your own.
+- Watch your koala react, smile and celebrate when you hit your goal.
+
+STAY MOTIVATED
+
+- Daily and weekly goals
+- Streaks that only break on a day with zero karma, so a busy day won't wipe out your progress
+- Badges at 7 days, 1 month and every month after
+- Outfits for your koala, unlocked by your badges
+- A fresh karma idea every day when you're not sure what to do
+- Gentle reminders, only when you're still under your goal
+
+PRIVATE BY DESIGN No account, no ads, no tracking. Everything stays on your phone.
+
+FREE TO TRY Use everything free for 7 days. Then unlock Koala Karma forever with a one-time purchase of $4.99. No subscription.
+
+## Keywords
+
+Paste as one line, commas with no spaces. This is 99 of the 100 characters allowed. Words already in the name and subtitle (koala, karma, good, glow) are left out, since Apple searches those anyway.
+
+```
+kindness,habit,tracker,streak,gratitude,good deeds,self care,daily goals,volunteer,charity,wellness
+```
+
+## Screenshot plan
+
+Five screenshots, each with a short caption above the phone. Take them from the app on your iPhone; Apple asks for specific sizes, which App Store Connect lists when you upload.
+
+| # | Screen to capture | Caption |
+| --- | --- | --- |
+| 1 | Home, koala glowing near the daily goal | Do good. Watch your koala glow. |
+| 2 | Log karma with the Kindness tiles | Log kindness, health and charity in one tap |
+| 3 | Goal celebration with confetti | Hit your goal and celebrate together |
+| 4 | Badges and Dress up your koala | Earn badges and unlock outfits |
+| 5 | Home with the Today's idea card | A fresh karma idea every day |
+
+## App privacy and review notes
+
+**App Privacy section:** answer "No, we do not collect data from this app." This stays true as long as the app has no analytics, crash reporting or account sign-in. If you add RevenueCat for the purchase, check its documentation for what it collects and update these answers.
+
+**Notes for the App Review team:**
+
+Koala Karma stores all data on the device. There is no account or login. The app includes a 7-day free trial; after it ends, the app offers a one-time $4.99 non-consumable unlock. Notifications are local reminders only.
+
+**Still open before submitting:**
+
+- [ ] Decide what the app does after the trial: lock fully, or keep basic logging free
+- [ ] Host the privacy policy and add its link
+- [ ] Add a support email or page
+- [ ] Take the five screenshots

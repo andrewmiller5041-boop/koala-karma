@@ -21,6 +21,8 @@ Koala Karma is an iPhone app (Expo / React Native, TypeScript) that rewards ever
 - `src/notifications.ts`: local reminders, rebuilt for the next 7 days on every change
 - `src/purchases.ts`: PLACEHOLDER for the $4.99 unlock, not connected to the App Store yet
 - `src/outfits.ts`, `src/reactions.ts`, `src/components/` (Koala, Celebration, BadgeMedal, Chips), `src/screens/`
+- `docs/product-spec.md`: full product spec (exported from the claude.ai doc where it was written; this repo copy is now the source of truth)
+- `docs/app-store-listing.md`: App Store name, subtitle, description, keywords, screenshot plan, privacy answers
 - `docs/privacy.html`: privacy policy (the public copy lives in the `koala-karma-site` repo, served with GitHub Pages)
 
 ## Product rules (decided)
