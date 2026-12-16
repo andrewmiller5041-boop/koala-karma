@@ -1,14 +1,18 @@
-import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
-import { ACTIONS, CATEGORIES, CATEGORY_EMOJI, type KarmaAction } from '../actions';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ACTIONS, CATEGORIES, CATEGORY_STYLE, type Category, type IconName, type KarmaAction } from '../actions';
 import { colors } from '../theme';
 
-const SECTIONS = CATEGORIES.map((category) => ({
-  title: `${CATEGORY_EMOJI[category]}  ${category}`,
-  data: ACTIONS.filter((a) => a.category === category),
-}));
-
-/** The action list. One tap logs an action and closes the sheet. */
+/**
+ * "Log karma": pick a category tile at the top, then tap an action tile below
+ * to log it. Logging closes the sheet.
+ */
 export default function LogScreen({ onLog, onClose }: { onLog: (a: KarmaAction) => void; onClose: () => void }) {
+  const [category, setCategory] = useState<Category>('Kindness');
+  const { color } = CATEGORY_STYLE[category];
+  const actions = ACTIONS.filter((a) => a.category === category);
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -17,34 +21,79 @@ export default function LogScreen({ onLog, onClose }: { onLog: (a: KarmaAction) 
           <Text style={styles.close}>Close</Text>
         </Pressable>
       </View>
-      <SectionList
-        sections={SECTIONS}
-        keyExtractor={(item) => item.id}
-        renderSectionHeader={({ section }) => <Text style={styles.section}>{section.title}</Text>}
-        renderItem={({ item }) => (
+
+      <View style={styles.categoryRow}>
+        {CATEGORIES.map((c) => {
+          const selected = c === category;
+          const style = CATEGORY_STYLE[c];
+          return (
+            <Pressable
+              key={c}
+              onPress={() => setCategory(c)}
+              style={[styles.tile, styles.categoryTile, selected && { borderColor: style.color, backgroundColor: `${style.color}14` }]}
+              accessibilityRole="tab"
+              accessibilityState={{ selected }}
+            >
+              <IconBadge icon={style.icon} color={style.color} size={44} />
+              <Text style={styles.categoryLabel}>{c}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <ScrollView contentContainerStyle={styles.grid}>
+        {actions.map((action) => (
           <Pressable
-            style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}
-            onPress={() => onLog(item)}
+            key={action.id}
+            onPress={() => onLog(action)}
+            style={({ pressed }) => [styles.tile, styles.actionTile, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel={`${item.title}, ${item.points} ${item.points === 1 ? 'point' : 'points'}`}
+            accessibilityLabel={`${action.title}, ${action.points} ${action.points === 1 ? 'point' : 'points'}`}
           >
-            <Text style={styles.rowText}>{item.title}</Text>
-            <Text style={styles.rowPoints}>+{item.points}</Text>
+            <IconBadge icon={action.icon} color={color} size={40} />
+            <Text style={styles.actionLabel}>{action.title}</Text>
+            <Text style={[styles.points, { color }]}>+{action.points}</Text>
           </Pressable>
-        )}
-        contentContainerStyle={{ paddingBottom: 40 }}
-      />
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+/** A coloured rounded tile with a white icon. */
+function IconBadge({ icon, color, size }: { icon: IconName; color: string; size: number }) {
+  return (
+    <View style={[styles.badge, { width: size * 1.3, height: size, backgroundColor: color, borderRadius: size * 0.28 }]}>
+      <MaterialCommunityIcons name={icon} size={size * 0.6} color="#FFFFFF" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20 },
-  title: { fontSize: 22, fontWeight: '700', color: colors.text },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 12 },
+  title: { fontSize: 26, fontWeight: '800', color: colors.text },
   close: { fontSize: 16, color: colors.accent, fontWeight: '600' },
-  section: { fontSize: 15, fontWeight: '700', color: colors.muted, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 6, backgroundColor: colors.background },
-  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, marginHorizontal: 16, marginBottom: 6, padding: 16, borderRadius: 12 },
-  rowText: { flex: 1, fontSize: 16, color: colors.text },
-  rowPoints: { fontSize: 16, fontWeight: '700', color: colors.accent, marginLeft: 12 },
+
+  // Shared tile look: white card, light border, thicker bottom edge.
+  tile: {
+    backgroundColor: colors.card,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: '#E5E5E5',
+    borderRadius: 18,
+    alignItems: 'center',
+  },
+
+  categoryRow: { flexDirection: 'row', gap: 10, paddingHorizontal: 16 },
+  categoryTile: { flex: 1, paddingVertical: 14 },
+  categoryLabel: { marginTop: 10, fontSize: 15, fontWeight: '700', color: colors.text },
+
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, padding: 16, paddingBottom: 40 },
+  actionTile: { width: '48.5%', paddingVertical: 16, paddingHorizontal: 10 },
+  actionLabel: { marginTop: 10, fontSize: 14, fontWeight: '700', color: colors.text, textAlign: 'center' },
+  points: { marginTop: 4, fontSize: 14, fontWeight: '700' },
+  pressed: { transform: [{ translateY: 2 }], borderBottomWidth: 2 },
+
+  badge: { alignItems: 'center', justifyContent: 'center' },
 });
