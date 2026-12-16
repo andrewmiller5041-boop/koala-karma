@@ -6,7 +6,7 @@ import type { Settings } from './storage';
  * Local notifications only.
  *
  * The phone can't check "is the user under their goal?" at the moment a
- * notification fires, so the app schedules one 5 PM nudge for each of the
+ * notification fires, so the app schedules one goal nudge (5 PM by default) for each of the
  * next 7 days and leaves out today's once the goal is met. The schedule is
  * rebuilt every time the app opens and every time something is logged.
  */
@@ -15,7 +15,7 @@ const DAYS_AHEAD = 7;
 
 const NUDGES = [
   "There's still time to spread some kindness today!",
-  'Your koala is cheering for you. A few more kind acts to go!',
+  'A few more kind acts to go. You can do it!',
   "The day's not over yet. Let's make your koala glow!",
   "One small kind thing can brighten someone's day, including yours!",
 ];
@@ -57,10 +57,10 @@ export async function refreshReminders(goalMetToday: boolean, settings: Settings
 
   for (let offset = 0; offset < DAYS_AHEAD; offset++) {
     if (settings.nudgesOn && !(offset === 0 && goalMetToday)) {
-      await scheduleAt(at(offset, 17), "Koala's cheering for you!", pick(NUDGES));
+      await scheduleAt(at(offset, settings.nudgeHour), `${settings.koalaName} is cheering for you!`, pick(NUDGES));
     }
     if (settings.promptsOn) {
-      await scheduleAt(at(offset, 11), "Today's kindness idea", pick(ACTIONS).title);
+      await scheduleAt(at(offset, settings.promptHour), "Today's karma idea", pick(ACTIONS).title);
     }
   }
 }

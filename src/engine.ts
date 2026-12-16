@@ -4,8 +4,11 @@
  * ends at 11:59 PM wherever the user is.
  */
 
-export const STARTING_GOAL = 3;
-export const MAX_GOAL = 10;
+/** Daily goals the user can choose from. */
+export const DAILY_GOAL_OPTIONS = [3, 4, 5, 6, 7, 8, 9, 10];
+
+/** Length of the free trial before the one-time unlock is needed. */
+export const TRIAL_DAYS = 7;
 
 export type LogEntry = {
   id: string;
@@ -40,20 +43,6 @@ export function pointsByDay(entries: LogEntry[]): PointsByDay {
     result[key] = (result[key] ?? 0) + e.points;
   }
   return result;
-}
-
-/**
- * Goal rule: start at 3. The goal goes up by 1 only after a day where the
- * goal was hit. A missed day keeps the same goal. Once 10, it stays 10.
- */
-export function goalFor(todayKey: string, startKey: string, points: PointsByDay): number {
-  let goal = STARTING_GOAL;
-  let current = startKey;
-  while (current < todayKey && goal < MAX_GOAL) {
-    if ((points[current] ?? 0) >= goal) goal += 1;
-    current = addDays(current, 1);
-  }
-  return goal;
 }
 
 /**
@@ -158,4 +147,25 @@ export function badgeName(days: number): string {
   if (days === 30) return '1-month streak';
   if (days % 30 === 0) return `${days / 30}-month streak`;
   return `${days}-day streak`;
+}
+
+// MARK: Free trial
+
+/** Whole days from one day key to another. */
+export function daysBetween(fromKey: string, toKey: string): number {
+  return Math.round((keyToDate(toKey).getTime() - keyToDate(fromKey).getTime()) / 86400000);
+}
+
+/** Days left in the free trial (0 when it has ended). Day 1 is the start day. */
+export function trialDaysLeft(startKey: string, todayKey: string): number {
+  return Math.max(TRIAL_DAYS - daysBetween(startKey, todayKey), 0);
+}
+
+// MARK: Today's idea
+
+/** Picks the same suggested action all day, changing each day. `shuffle` moves to the next one. */
+export function ideaIndex(todayKey: string, count: number, shuffle: number): number {
+  let hash = 0;
+  for (const ch of todayKey) hash = (hash * 31 + ch.charCodeAt(0)) % 100003;
+  return (hash + shuffle) % count;
 }

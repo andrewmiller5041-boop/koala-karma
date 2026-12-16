@@ -1,9 +1,18 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { dayKey, keyToDate, type LogEntry } from '../engine';
 import { colors } from '../theme';
 
-/** Past days, newest first, with total points and what was logged. */
-export default function HistoryScreen({ entries, onBack }: { entries: LogEntry[]; onBack: () => void }) {
+/** Past days, newest first, with total points and what was logged. Entries can be removed. */
+export default function HistoryScreen({
+  entries,
+  onBack,
+  onRemove,
+}: {
+  entries: LogEntry[];
+  onBack: () => void;
+  onRemove: (id: string) => void;
+}) {
   const byDay = new Map<string, LogEntry[]>();
   for (const e of entries) {
     const key = dayKey(new Date(e.date));
@@ -42,6 +51,15 @@ export default function HistoryScreen({ entries, onBack }: { entries: LogEntry[]
             <View style={styles.row}>
               <Text style={styles.rowText}>{item.title}</Text>
               <Text style={styles.rowPoints}>+{item.points}</Text>
+              <Pressable
+                onPress={() => onRemove(item.id)}
+                hitSlop={10}
+                style={styles.remove}
+                accessibilityRole="button"
+                accessibilityLabel={`Remove ${item.title}`}
+              >
+                <MaterialCommunityIcons name="delete-outline" size={20} color={colors.muted} />
+              </Pressable>
             </View>
           )}
           contentContainerStyle={{ paddingBottom: 40 }}
@@ -59,7 +77,8 @@ const styles = StyleSheet.create({
   empty: { textAlign: 'center', color: colors.muted, marginTop: 40, paddingHorizontal: 30 },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 6, backgroundColor: colors.background },
   section: { fontSize: 15, fontWeight: '700', color: colors.muted },
-  row: { flexDirection: 'row', backgroundColor: colors.card, marginHorizontal: 16, marginBottom: 6, padding: 14, borderRadius: 12 },
+  remove: { marginLeft: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, marginHorizontal: 16, marginBottom: 6, padding: 14, borderRadius: 12 },
   rowText: { flex: 1, fontSize: 15, color: colors.text },
   rowPoints: { fontSize: 15, fontWeight: '700', color: colors.accent },
 });

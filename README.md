@@ -10,20 +10,30 @@ The original SwiftUI version is saved on the `swift-version` branch.
 | --- | --- |
 | `App.tsx` | Loads saved data, works out today's goal and streaks, switches screens |
 | `src/actions.ts` | The 3 categories and all 36 actions with point values |
-| `src/engine.ts` | Goal ramp (3 up to 10) and streak rules |
+| `src/engine.ts` | Streak, weekly goal, badge and trial rules |
 | `src/notifications.ts` | 5 PM goal nudge and 11 AM kindness idea (local notifications) |
 | `src/storage.ts` | Saves everything on the phone |
 | `src/components/Koala.tsx` | The koala and the glow that brightens with progress |
-| `src/screens/` | Home, Log karma, History and Settings screens |
+| `src/screens/` | Onboarding, Home, Log karma, History, Badges, Settings and Paywall screens |
+| `src/purchases.ts` | Placeholder for the $4.99 unlock (see below) |
+| `src/outfits.ts` | Koala outfits unlocked by badges |
 
 ## Rules (from the spec)
 
-- **Daily goal:** starts at 3 and goes up by 1 only after a day the goal was hit, up to 10. A missed day keeps the same goal.
-- **Streak:** breaks only on a day with zero points. Each day ends at 11:59 PM local time.
+- **Daily goal:** chosen by the user (3 to 10 karma points), in onboarding and Settings.
 - **Weekly goal:** 25 karma points in the first calendar week (Sunday to Saturday), 35 every week after.
-- **Badges:** for streaks of 7 days, 1 month, 2 months, 3 months, then every month after. Month badges add 10 bonus karma and a bigger celebration.
-- **Weekly and monthly streaks:** placeholder rule (any points logged in that week or month) until the spec decides.
-- **5 PM reminder:** only when you're still under today's goal.
+- **Streak:** breaks only on a day with zero points. Each day ends at 11:59 PM local time.
+- **Badges:** for streaks of 7 days, 1 month, 2 months, 3 months, then every month after. Month badges add 10 bonus karma and a bigger celebration. Badges unlock koala outfits.
+- **Reminders:** goal nudge (3 to 8 PM, only when under the goal) and a daily karma idea (8 AM to noon).
+- **Pricing:** free download, 7-day free trial, then a one-time $4.99 unlock.
+
+## Before release: connect the $4.99 unlock
+
+`src/purchases.ts` is a placeholder and does not talk to the App Store yet. In a release build, the Unlock button shows "Purchases aren't available" until it's connected:
+
+1. In App Store Connect, set the app's price to Free and create a non-consumable in-app purchase for $4.99.
+2. Add an in-app purchase library (for example RevenueCat's `react-native-purchases`) and use a development build, since Expo Go can't run purchases.
+3. Replace `purchaseUnlock` and `restorePurchases` with real calls.
 
 ## Run it on your iPhone from Windows
 
@@ -45,8 +55,8 @@ The original SwiftUI version is saved on the `swift-version` branch.
 
 ## Not built yet
 
-- First-launch onboarding screens
-- Home Screen widget
-- Custom koala artwork (the current koala is a simple drawn placeholder)
+- Home Screen widget (needs native iOS widget code and a development build)
+- Professional koala artwork (the current koala is drawn in code)
 - App icon and splash screen
+- Real in-app purchase (see above)
 - App Store listing and the $4.99 price (set in App Store Connect, no code needed)

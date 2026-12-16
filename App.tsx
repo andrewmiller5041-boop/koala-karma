@@ -3,44 +3,57 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, AppState, Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import type { KarmaAction } from './src/actions';
+import { ACTIONS, type KarmaAction } from './src/actions';
 import type { CelebrationInfo } from './src/components/Celebration';
 import {
   MONTH_BONUS_POINTS,
   badgeName,
   dailyStreak,
   dayKey,
-  goalFor,
+  ideaIndex,
   isBadgeMilestone,
   isMonthMilestone,
   periodStreak,
   pointsByDay,
+  trialDaysLeft,
   weekPoints,
   weeklyGoalFor,
   type LogEntry,
 } from './src/engine';
 import { refreshReminders, requestPermission } from './src/notifications';
+import { outfitForBadge } from './src/outfits';
+import { purchaseUnlock, restorePurchases } from './src/purchases';
+import { pickReaction } from './src/reactions';
 import BadgesScreen from './src/screens/BadgesScreen';
 import HistoryScreen from './src/screens/HistoryScreen';
-import HomeScreen from './src/screens/HomeScreen';
+import HomeScreen, { type LastLog } from './src/screens/HomeScreen';
 import LogScreen from './src/screens/LogScreen';
+import OnboardingScreen from './src/screens/OnboardingScreen';
+import PaywallScreen from './src/screens/PaywallScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import {
   DEFAULT_SETTINGS,
   loadBadges,
+  loadCustomActions,
   loadEntries,
   loadSettings,
   loadStartDate,
+  loadUnlocked,
   saveBadges,
+  saveCustomActions,
   saveEntries,
   saveSettings,
   saveStartDate,
+  saveUnlocked,
   type EarnedBadge,
   type Settings,
 } from './src/storage';
 import { colors } from './src/theme';
 
 type Screen = 'home' | 'history' | 'settings' | 'badges';
+
+/** The last log, plus what it added, so Undo can take it all back. */
+type UndoableLog = LastLog & { entryIds: string[]; badgeDays: number | null };
 
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -49,36 +62,40 @@ export default function App() {
   const [entries, setEntries] = useState<LogEntry[]>([]);
   const [startKey, setStartKey] = useState(dayKey(new Date()));
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [badges, setBadges] = useState<EarnedBadge[]>([]);
+  const [customActions, setCustomActions] = useState<KarmaAction[]>([]);
+  const [unlocked, setUnlocked] = useState(false);
   const [screen, setScreen] = useState<Screen>('home');
   const [logOpen, setLogOpen] = useState(false);
-  const [badges, setBadges] = useState<EarnedBadge[]>([]);
   const [celebration, setCelebration] = useState<CelebrationInfo | null>(null);
+  const [lastLog, setLastLog] = useState<UndoableLog | null>(null);
+  const [ideaShuffle, setIdeaShuffle] = useState(0);
+  const [purchaseMessage, setPurchaseMessage] = useState<string | null>(null);
   // Bumped when the app comes back to the foreground, so "today" stays current after midnight.
   const [now, setNow] = useState(() => new Date());
 
-  // Load saved data on launch. On first launch, remember the start day and ask for notifications.
+  // Load saved data on launch. The free trial starts the first time the app opens.
   useEffect(() => {
     (async () => {
-      const [savedEntries, savedStart, savedSettings, savedBadges] = await Promise.all([
+      const [savedEntries, savedStart, savedSettings, savedBadges, savedCustom, savedUnlocked] = await Promise.all([
         loadEntries(),
         loadStartDate(),
         loadSettings(),
         loadBadges(),
+        loadCustomActions(),
+        loadUnlocked(),
       ]);
       setEntries(savedEntries);
-      setBadges(savedBadges);
       setSettings(savedSettings);
+      setBadges(savedBadges);
+      setCustomActions(savedCustom);
+      setUnlocked(savedUnlocked);
       if (savedStart) {
         setStartKey(savedStart);
       } else {
         const today = dayKey(new Date());
         await saveStartDate(today);
         setStartKey(today);
-        try {
-          await requestPermission();
-        } catch {
-          // Reminders are optional; the app still works without them.
-        }
       }
       setLoaded(true);
     })();
@@ -94,7 +111,7 @@ export default function App() {
   const todayKey = dayKey(now);
   const points = useMemo(() => pointsByDay(entries), [entries]);
   const todayPoints = points[todayKey] ?? 0;
-  const goal = goalFor(todayKey, startKey, points);
+  const goal = settings.dailyGoal;
   const weeklyGoal = weeklyGoalFor(todayKey, startKey);
   const thisWeekPoints = weekPoints(todayKey, points);
   const streaks = {
@@ -102,19 +119,27 @@ export default function App() {
     weeks: periodStreak('week', todayKey, points),
     months: periodStreak('month', todayKey, points),
   };
+  const trialLeft = trialDaysLeft(startKey, todayKey);
+  const locked = !unlocked && trialLeft === 0;
+
+  const allActions = useMemo(() => [...ACTIONS, ...customActions], [customActions]);
+  const idea = allActions[ideaIndex(todayKey, allActions.length, ideaShuffle)];
 
   // Rebuild reminders whenever progress or settings change.
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || !settings.onboarded) return;
     refreshReminders(todayPoints >= goal, settings).catch(() => {});
   }, [loaded, todayPoints, goal, settings]);
+
+  const updateSettings = useCallback((next: Settings) => {
+    setSettings(next);
+    saveSettings(next);
+  }, []);
 
   const logAction = useCallback(
     (action: KarmaAction) => {
       const date = new Date().toISOString();
-      const added: LogEntry[] = [
-        { id: newId(), actionId: action.id, title: action.title, points: action.points, date },
-      ];
+      const added: LogEntry[] = [{ id: newId(), actionId: action.id, title: action.title, points: action.points, date }];
 
       // Did this log extend the streak to a badge milestone?
       const streakBefore = dailyStreak(todayKey, points);
@@ -131,13 +156,7 @@ export default function App() {
         saveBadges(nextBadges);
       }
       if (monthMilestone) {
-        added.push({
-          id: newId(),
-          actionId: 'streak-bonus',
-          title: `Bonus: ${badgeName(newBadge)}`,
-          points: MONTH_BONUS_POINTS,
-          date,
-        });
+        added.push({ id: newId(), actionId: 'streak-bonus', title: `Bonus: ${badgeName(newBadge)}`, points: MONTH_BONUS_POINTS, date });
       }
 
       setEntries((prev) => {
@@ -147,47 +166,205 @@ export default function App() {
       });
       setNow(new Date());
       setLogOpen(false);
+      setLastLog({
+        key: Date.now(),
+        title: action.title,
+        points: action.points,
+        reaction: pickReaction(action.category),
+        entryIds: added.map((e) => e.id),
+        badgeDays: newBadge,
+      });
 
       // Pick the biggest celebration that applies to this log.
       const earned = added.reduce((sum, e) => sum + e.points, 0);
       const hitDailyGoal = todayPoints < goal && todayPoints + earned >= goal;
+      const outfit = newBadge !== null ? outfitForBadge(newBadge) : undefined;
+      const outfitLine = outfit ? ` New outfit unlocked: ${outfit.name}!` : '';
       let info: CelebrationInfo | null = null;
       if (monthMilestone) {
         info = {
           title: `${badgeName(newBadge)}!`,
-          message: `Every day for ${newBadge} days. Here's +${MONTH_BONUS_POINTS} bonus karma!`,
+          message: `Every day for ${newBadge} days. Here's +${MONTH_BONUS_POINTS} bonus karma!${outfitLine}`,
           big: true,
           badgeDays: newBadge,
         };
       } else if (newBadge !== null) {
         info = {
           title: 'New badge: 1-week streak!',
-          message: 'Seven days of karma in a row. Keep it going!',
+          message: `Seven days of karma in a row.${outfitLine}`,
           badgeDays: newBadge,
         };
       } else if (hitDailyGoal) {
-        info = { title: 'Goal reached! 🎉', message: 'Your koala is so proud of you.' };
+        info = { title: 'Goal reached! 🎉', message: `${settings.koalaName} is so proud of you.` };
       }
+
       if (info) {
         setCelebration(info);
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      } else {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
       }
     },
-    [todayKey, points, todayPoints, goal, badges],
+    [todayKey, points, todayPoints, goal, badges, settings.koalaName],
   );
 
+  /** Takes back the last log, including any bonus and badge it earned. */
+  const undoLast = useCallback(() => {
+    if (!lastLog) return;
+    const ids = new Set(lastLog.entryIds);
+    setEntries((prev) => {
+      const next = prev.filter((e) => !ids.has(e.id));
+      saveEntries(next);
+      return next;
+    });
+    if (lastLog.badgeDays !== null) {
+      const removed = lastLog.badgeDays;
+      const nextBadges = badges.filter((b) => b.days !== removed);
+      setBadges(nextBadges);
+      saveBadges(nextBadges);
+      if (outfitForBadge(removed)?.id === settings.outfit) updateSettings({ ...settings, outfit: 'none' });
+    }
+    setCelebration(null);
+    setLastLog(null);
+  }, [lastLog, badges, settings, updateSettings]);
+
+  const dismissLastLog = useCallback(() => setLastLog(null), []);
   const endCelebration = useCallback(() => setCelebration(null), []);
 
-  const updateSettings = (next: Settings) => {
-    setSettings(next);
-    saveSettings(next);
+  const removeEntry = (id: string) => {
+    setEntries((prev) => {
+      const next = prev.filter((e) => e.id !== id);
+      saveEntries(next);
+      return next;
+    });
   };
 
+  const addCustom = (action: KarmaAction) => {
+    const next = [...customActions, action];
+    setCustomActions(next);
+    saveCustomActions(next);
+  };
+
+  const removeCustom = (id: string) => {
+    const next = customActions.filter((a) => a.id !== id);
+    setCustomActions(next);
+    saveCustomActions(next);
+  };
+
+  const finishOnboarding = async (next: Settings) => {
+    updateSettings(next);
+    try {
+      await requestPermission();
+    } catch {
+      // Reminders are optional; the app still works without them.
+    }
+  };
+
+  const unlock = async () => {
+    setPurchaseMessage(null);
+    try {
+      if (await purchaseUnlock()) {
+        setUnlocked(true);
+        saveUnlocked(true);
+      }
+    } catch {
+      setPurchaseMessage("Purchases aren't available right now. Please try again later.");
+    }
+  };
+
+  const restore = async () => {
+    setPurchaseMessage(null);
+    try {
+      if (await restorePurchases()) {
+        setUnlocked(true);
+        saveUnlocked(true);
+      } else {
+        setPurchaseMessage('No previous purchase was found for this Apple ID.');
+      }
+    } catch {
+      setPurchaseMessage("Purchases aren't available right now. Please try again later.");
+    }
+  };
+
+  let content;
   if (!loaded) {
-    return (
+    content = (
       <View style={[styles.root, styles.center]}>
         <ActivityIndicator color={colors.accent} />
       </View>
+    );
+  } else if (!settings.onboarded) {
+    content = <OnboardingScreen initial={settings} onFinish={finishOnboarding} />;
+  } else if (locked) {
+    content = (
+      <PaywallScreen
+        koalaName={settings.koalaName}
+        outfit={settings.outfit}
+        message={purchaseMessage}
+        onUnlock={unlock}
+        onRestore={restore}
+      />
+    );
+  } else {
+    content = (
+      <>
+        {screen === 'home' && (
+          <HomeScreen
+            koalaName={settings.koalaName}
+            outfit={settings.outfit}
+            todayPoints={todayPoints}
+            goal={goal}
+            weekPoints={thisWeekPoints}
+            weeklyGoal={weeklyGoal}
+            streaks={streaks}
+            badgeCount={badges.length}
+            idea={idea}
+            lastLog={lastLog}
+            celebration={celebration}
+            onLog={() => setLogOpen(true)}
+            onLogIdea={() => logAction(idea)}
+            onShuffleIdea={() => setIdeaShuffle((n) => n + 1)}
+            onUndo={undoLast}
+            onDismissLastLog={dismissLastLog}
+            onHistory={() => setScreen('history')}
+            onSettings={() => setScreen('settings')}
+            onBadges={() => setScreen('badges')}
+            onCelebrationEnd={endCelebration}
+          />
+        )}
+        {screen === 'badges' && (
+          <BadgesScreen
+            badges={badges}
+            currentStreak={streaks.days}
+            outfit={settings.outfit}
+            onSelectOutfit={(outfit) => updateSettings({ ...settings, outfit })}
+            onBack={() => setScreen('home')}
+          />
+        )}
+        {screen === 'history' && <HistoryScreen entries={entries} onRemove={removeEntry} onBack={() => setScreen('home')} />}
+        {screen === 'settings' && (
+          <SettingsScreen
+            settings={settings}
+            customActions={customActions}
+            unlocked={unlocked}
+            trialDaysLeft={trialLeft}
+            onChange={updateSettings}
+            onRemoveCustom={removeCustom}
+            onUnlock={unlock}
+            onRestore={restore}
+            onBack={() => setScreen('home')}
+          />
+        )}
+
+        <Modal visible={logOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setLogOpen(false)}>
+          <LogScreen
+            customActions={customActions}
+            onLog={logAction}
+            onAddCustom={addCustom}
+            onClose={() => setLogOpen(false)}
+          />
+        </Modal>
+      </>
     );
   }
 
@@ -195,38 +372,7 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={styles.root}>
         <StatusBar style="dark" />
-        {screen === 'home' && (
-          <HomeScreen
-            todayPoints={todayPoints}
-            goal={goal}
-            weekPoints={thisWeekPoints}
-            weeklyGoal={weeklyGoal}
-            badgeCount={badges.length}
-            onBadges={() => setScreen('badges')}
-            streaks={streaks}
-            onLog={() => setLogOpen(true)}
-            onHistory={() => setScreen('history')}
-            onSettings={() => setScreen('settings')}
-            celebration={celebration}
-            onCelebrationEnd={endCelebration}
-          />
-        )}
-        {screen === 'badges' && (
-          <BadgesScreen badges={badges} currentStreak={streaks.days} onBack={() => setScreen('home')} />
-        )}
-        {screen === 'history' && <HistoryScreen entries={entries} onBack={() => setScreen('home')} />}
-        {screen === 'settings' && (
-          <SettingsScreen settings={settings} onChange={updateSettings} onBack={() => setScreen('home')} />
-        )}
-
-        <Modal
-          visible={logOpen}
-          animationType="slide"
-          presentationStyle="pageSheet"
-          onRequestClose={() => setLogOpen(false)}
-        >
-          <LogScreen onLog={logAction} onClose={() => setLogOpen(false)} />
-        </Modal>
+        {content}
       </SafeAreaView>
     </SafeAreaProvider>
   );

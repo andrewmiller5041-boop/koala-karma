@@ -1,17 +1,40 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ACTIONS, CATEGORIES, CATEGORY_STYLE, type Category, type IconName, type KarmaAction } from '../actions';
+import Chips from '../components/Chips';
 import { colors } from '../theme';
 
 /**
  * "Log karma": pick a category tile at the top, then tap an action tile below
  * to log it. Logging closes the sheet.
  */
-export default function LogScreen({ onLog, onClose }: { onLog: (a: KarmaAction) => void; onClose: () => void }) {
+export default function LogScreen({
+  customActions,
+  onLog,
+  onAddCustom,
+  onClose,
+}: {
+  customActions: KarmaAction[];
+  onLog: (a: KarmaAction) => void;
+  onAddCustom: (a: KarmaAction) => void;
+  onClose: () => void;
+}) {
   const [category, setCategory] = useState<Category>('Kindness');
+  const [adding, setAdding] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newPoints, setNewPoints] = useState(1);
   const { color } = CATEGORY_STYLE[category];
-  const actions = ACTIONS.filter((a) => a.category === category);
+  const actions = [...ACTIONS, ...customActions].filter((a) => a.category === category);
+
+  const saveCustom = () => {
+    const title = newTitle.trim();
+    if (!title) return;
+    onAddCustom({ id: `custom-${Date.now()}`, title, category, points: newPoints, icon: 'star' });
+    setNewTitle('');
+    setNewPoints(1);
+    setAdding(false);
+  };
 
   return (
     <View style={styles.container}>
@@ -55,6 +78,46 @@ export default function LogScreen({ onLog, onClose }: { onLog: (a: KarmaAction) 
             <Text style={[styles.points, { color }]}>+{action.points}</Text>
           </Pressable>
         ))}
+
+        {adding ? (
+          <View style={[styles.tile, styles.addForm]}>
+            <Text style={styles.addTitle}>Add your own {category.toLowerCase()} action</Text>
+            <TextInput
+              value={newTitle}
+              onChangeText={setNewTitle}
+              placeholder="For example: Bake cookies for a neighbor"
+              placeholderTextColor={colors.muted}
+              style={styles.input}
+              maxLength={60}
+              autoFocus
+              returnKeyType="done"
+              onSubmitEditing={saveCustom}
+            />
+            <Text style={styles.addLabel}>Points</Text>
+            <Chips options={[1, 2, 5]} value={newPoints} onChange={setNewPoints} color={color} />
+            <View style={styles.addButtons}>
+              <Pressable onPress={() => setAdding(false)} hitSlop={8} accessibilityRole="button">
+                <Text style={styles.cancel}>Cancel</Text>
+              </Pressable>
+              <Pressable
+                onPress={saveCustom}
+                style={[styles.save, { backgroundColor: newTitle.trim() ? color : '#D5D5D5' }]}
+                accessibilityRole="button"
+              >
+                <Text style={styles.saveText}>Add</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : (
+          <Pressable
+            onPress={() => setAdding(true)}
+            style={({ pressed }) => [styles.tile, styles.actionTile, styles.addTile, pressed && styles.pressed]}
+            accessibilityRole="button"
+          >
+            <MaterialCommunityIcons name="plus" size={32} color={color} />
+            <Text style={[styles.actionLabel, { color }]}>Add your own</Text>
+          </Pressable>
+        )}
       </ScrollView>
     </View>
   );
@@ -96,4 +159,23 @@ const styles = StyleSheet.create({
   pressed: { transform: [{ translateY: 2 }], borderBottomWidth: 2 },
 
   badge: { alignItems: 'center', justifyContent: 'center' },
+
+  addTile: { justifyContent: 'center', borderStyle: 'dashed', minHeight: 120 },
+  addForm: { width: '100%', padding: 16, alignItems: 'stretch' },
+  addTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
+  addLabel: { marginTop: 12, marginBottom: 8, fontSize: 13, fontWeight: '700', color: colors.muted },
+  input: {
+    marginTop: 10,
+    borderWidth: 2,
+    borderColor: '#E5E5E5',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
+    color: colors.text,
+  },
+  addButtons: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 16, marginTop: 14 },
+  cancel: { fontSize: 15, fontWeight: '700', color: colors.muted },
+  save: { borderRadius: 12, paddingVertical: 10, paddingHorizontal: 20 },
+  saveText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
 });

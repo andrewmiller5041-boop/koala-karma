@@ -1,6 +1,9 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import BadgeMedal from '../components/BadgeMedal';
+import Koala from '../components/Koala';
 import { badgeName, keyToDate, upcomingMilestones } from '../engine';
+import { OUTFITS, isOutfitUnlocked } from '../outfits';
 import type { EarnedBadge } from '../storage';
 import { colors } from '../theme';
 
@@ -8,10 +11,14 @@ import { colors } from '../theme';
 export default function BadgesScreen({
   badges,
   currentStreak,
+  outfit,
+  onSelectOutfit,
   onBack,
 }: {
   badges: EarnedBadge[];
   currentStreak: number;
+  outfit: string;
+  onSelectOutfit: (id: string) => void;
   onBack: () => void;
 }) {
   const earned = [...badges].sort((a, b) => a.days - b.days);
@@ -65,6 +72,37 @@ export default function BadgesScreen({
             </View>
           ))}
         </View>
+
+        <Text style={styles.section}>Dress up your koala</Text>
+        <Text style={styles.intro}>Each badge unlocks a new outfit.</Text>
+        <View style={[styles.grid, { marginTop: 10 }]}>
+          {[{ id: 'none', name: 'No outfit', unlockDays: 0 }, ...OUTFITS].map((o) => {
+            const unlocked = o.id === 'none' || isOutfitUnlocked(o, earned.map((b) => b.days));
+            const selected = outfit === o.id;
+            return (
+              <Pressable
+                key={o.id}
+                disabled={!unlocked}
+                onPress={() => onSelectOutfit(o.id)}
+                style={[styles.tile, selected && styles.selectedTile, !unlocked && { opacity: 0.55 }]}
+                accessibilityRole="radio"
+                accessibilityState={{ selected, disabled: !unlocked }}
+                accessibilityLabel={unlocked ? o.name : `${o.name}, locked`}
+              >
+                <Koala progress={0.8} outfit={o.id} size={78} glow={false} />
+                <Text style={styles.name}>{o.name}</Text>
+                {unlocked ? (
+                  <Text style={styles.sub}>{selected ? 'Wearing' : 'Tap to wear'}</Text>
+                ) : (
+                  <View style={styles.lockRow}>
+                    <MaterialCommunityIcons name="lock" size={12} color={colors.muted} />
+                    <Text style={styles.sub}>{badgeName(o.unlockDays)}</Text>
+                  </View>
+                )}
+              </Pressable>
+            );
+          })}
+        </View>
       </ScrollView>
     </View>
   );
@@ -89,6 +127,8 @@ const styles = StyleSheet.create({
     borderColor: '#E5E5E5',
     borderRadius: 18,
   },
+  selectedTile: { borderColor: colors.accent, backgroundColor: '#FFF4E6' },
+  lockRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 },
   name: { marginTop: 6, fontSize: 13, fontWeight: '700', color: colors.text, textAlign: 'center' },
   sub: { marginTop: 2, fontSize: 12, color: colors.muted },
 });
