@@ -1,12 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Animated } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 /**
  * A simple original koala drawn with shapes.
  * `progress` runs from 0 (no points today) to 1 (goal reached).
+ * `celebrate` makes the koala put on a party hat and jump for joy.
  */
-export default function Koala({ progress, size = 280 }: { progress: number; size?: number }) {
+export default function Koala({
+  progress,
+  size = 280,
+  celebrate = false,
+}: {
+  progress: number;
+  size?: number;
+  celebrate?: boolean;
+}) {
   const p = Math.max(0, Math.min(1, progress));
 
   // Little bounce whenever progress changes.
@@ -15,6 +24,24 @@ export default function Koala({ progress, size = 280 }: { progress: number; size
     scale.setValue(0.92);
     Animated.spring(scale, { toValue: 1, friction: 4, useNativeDriver: true }).start();
   }, [p, scale]);
+
+  // Celebration: three happy jumps with a little wiggle.
+  const [jump] = useState(() => new Animated.Value(0));
+  const [wiggle] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!celebrate) return;
+    const hop = Animated.sequence([
+      Animated.timing(jump, { toValue: -36, duration: 220, useNativeDriver: true }),
+      Animated.spring(jump, { toValue: 0, friction: 3, useNativeDriver: true }),
+    ]);
+    const shake = Animated.sequence([
+      Animated.timing(wiggle, { toValue: 1, duration: 110, useNativeDriver: true }),
+      Animated.timing(wiggle, { toValue: -1, duration: 220, useNativeDriver: true }),
+      Animated.timing(wiggle, { toValue: 0, duration: 110, useNativeDriver: true }),
+    ]);
+    Animated.loop(Animated.parallel([hop, shake]), { iterations: 3 }).start();
+  }, [celebrate, jump, wiggle]);
+  const rotate = wiggle.interpolate({ inputRange: [-1, 1], outputRange: ['-8deg', '8deg'] });
 
   const fur = '#9EA6B3';
   const face = '#C7CCD6';
@@ -27,10 +54,10 @@ export default function Koala({ progress, size = 280 }: { progress: number; size
   const mouth = `M ${150 - mouthWidth / 2} 196 Q 150 ${196 + mouthDip} ${150 + mouthWidth / 2} 196`;
 
   const label =
-    p === 0 ? 'Koala is resting' : p < 0.5 ? 'Koala is smiling' : p < 1 ? 'Koala is happy' : 'Koala is beaming';
+    celebrate ? 'Koala is celebrating' : p === 0 ? 'Koala is resting' : p < 0.5 ? 'Koala is smiling' : p < 1 ? 'Koala is happy' : 'Koala is beaming';
 
   return (
-    <Animated.View style={{ transform: [{ scale }] }} accessible accessibilityLabel={label}>
+    <Animated.View style={{ transform: [{ translateY: jump }, { rotate }, { scale }] }} accessible accessibilityLabel={label}>
       <Svg width={size} height={size} viewBox="0 0 300 300">
         <Defs>
           <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
@@ -76,8 +103,21 @@ export default function Koala({ progress, size = 280 }: { progress: number; size
         {/* Nose */}
         <Ellipse cx={150} cy={164} rx={20} ry={24} fill={dark} />
 
-        {/* Mouth */}
-        <Path d={mouth} stroke={dark} strokeWidth={4} strokeLinecap="round" fill="none" />
+        {/* Mouth: an open, happy grin while celebrating */}
+        {celebrate ? (
+          <Path d={`M 128 194 Q 150 232 172 194 Z`} fill={dark} />
+        ) : (
+          <Path d={mouth} stroke={dark} strokeWidth={4} strokeLinecap="round" fill="none" />
+        )}
+
+        {/* Party hat while celebrating */}
+        {celebrate && (
+          <>
+            <Polygon points="150,22 124,82 176,82" fill="#FF5A7A" />
+            <Rect x={135} y={54} width={30} height={7} rx={3.5} fill="#FFC800" />
+            <Circle cx={150} cy={20} r={9} fill="#1CA7EC" />
+          </>
+        )}
       </Svg>
     </Animated.View>
   );

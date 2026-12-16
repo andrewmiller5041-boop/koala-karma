@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, AppState, Modal, StyleSheet, View } from 'react-native';
@@ -30,6 +31,7 @@ export default function App() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [screen, setScreen] = useState<Screen>('home');
   const [logOpen, setLogOpen] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
   // Bumped when the app comes back to the foreground, so "today" stays current after midnight.
   const [now, setNow] = useState(() => new Date());
 
@@ -82,22 +84,33 @@ export default function App() {
     refreshReminders(todayPoints >= goal, settings).catch(() => {});
   }, [loaded, todayPoints, goal, settings]);
 
-  const logAction = useCallback((action: KarmaAction) => {
-    const entry: LogEntry = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      actionId: action.id,
-      title: action.title,
-      points: action.points,
-      date: new Date().toISOString(),
-    };
-    setEntries((prev) => {
-      const next = [...prev, entry];
-      saveEntries(next);
-      return next;
-    });
-    setNow(new Date());
-    setLogOpen(false);
-  }, []);
+  const logAction = useCallback(
+    (action: KarmaAction) => {
+      const entry: LogEntry = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        actionId: action.id,
+        title: action.title,
+        points: action.points,
+        date: new Date().toISOString(),
+      };
+      setEntries((prev) => {
+        const next = [...prev, entry];
+        saveEntries(next);
+        return next;
+      });
+      setNow(new Date());
+      setLogOpen(false);
+
+      // Celebrate the moment this log takes today's points to the goal.
+      if (todayPoints < goal && todayPoints + action.points >= goal) {
+        setCelebrating(true);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      }
+    },
+    [todayPoints, goal],
+  );
+
+  const endCelebration = useCallback(() => setCelebrating(false), []);
 
   const updateSettings = (next: Settings) => {
     setSettings(next);
@@ -124,6 +137,8 @@ export default function App() {
             onLog={() => setLogOpen(true)}
             onHistory={() => setScreen('history')}
             onSettings={() => setScreen('settings')}
+            celebrating={celebrating}
+            onCelebrationEnd={endCelebration}
           />
         )}
         {screen === 'history' && <HistoryScreen entries={entries} onBack={() => setScreen('home')} />}

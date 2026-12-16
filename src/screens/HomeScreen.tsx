@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Celebration from '../components/Celebration';
 import Koala from '../components/Koala';
 import { colors } from '../theme';
 
@@ -9,9 +10,20 @@ type Props = {
   onLog: () => void;
   onHistory: () => void;
   onSettings: () => void;
+  celebrating: boolean;
+  onCelebrationEnd: () => void;
 };
 
-export default function HomeScreen({ todayPoints, goal, streaks, onLog, onHistory, onSettings }: Props) {
+export default function HomeScreen({
+  todayPoints,
+  goal,
+  streaks,
+  onLog,
+  onHistory,
+  onSettings,
+  celebrating,
+  onCelebrationEnd,
+}: Props) {
   const progress = Math.min(todayPoints / goal, 1);
 
   return (
@@ -26,7 +38,7 @@ export default function HomeScreen({ todayPoints, goal, streaks, onLog, onHistor
         </Pressable>
       </View>
 
-      <Koala progress={progress} />
+      <Koala progress={progress} celebrate={celebrating} />
 
       <Text style={styles.points}>
         {todayPoints} / {goal} karma today
@@ -49,6 +61,8 @@ export default function HomeScreen({ todayPoints, goal, streaks, onLog, onHistor
       <Pressable style={styles.logButton} onPress={onLog} accessibilityRole="button">
         <Text style={styles.logText}>+ Log karma</Text>
       </Pressable>
+
+      {celebrating && <Celebration onDone={onCelebrationEnd} />}
     </View>
   );
 }
