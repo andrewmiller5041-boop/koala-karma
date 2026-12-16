@@ -13,7 +13,7 @@ Koala Karma is a simple iPhone app that rewards everyday kindness, to others and
 
 ## Karma actions
 
-Actions fall into three categories: Kindness, Health and Charity. Users log them from the Log karma button. Most are worth 1 point, paying for someone's meal is worth 2, and donating, volunteering or giving blood is worth 5. Wording stays general so anyone can take part, whatever their household, budget or ability. Users log an action with one tap from the list.
+Actions fall into three categories: Kindness, Health and Charity. Users log them from the Log karma button. Most are worth 1 point, paying for someone's meal is worth 2, and donating, volunteering or giving blood is worth 5. Sharing the app with a friend is worth 10 and is earned from the Home card or the Settings row rather than the action list. Wording stays general so anyone can take part, whatever their household, budget or ability. Users log an action with one tap from the list.
 
 | Category | Action | Points |
 | --- | --- | --- |
@@ -124,7 +124,7 @@ First launch runs a five-step onboarding: meet the koala, name it, pick a daily 
 The app is a free download with a 7-day free trial, then a one-time $4.99 unlock. No subscription.
 
 - **Trial:** starts the first time the app opens and runs 7 full days.
-- **After the trial:** a paywall screen offers the unlock and Restore purchase; all data is kept.
+- **After the trial:** logging karma stays free forever. Free users log any action and see today's total; the goals, goal celebration, streak, badges, outfits, history and reminders need the unlock. An unlock screen is reachable from Home and Settings, offers Restore purchase, and can always be closed. All data is kept, and unlocking rebuilds the streak and its badges from what was logged while free.
 - **App Store setup:** the app price is Free, with a $4.99 non-consumable in-app purchase. Apple's guideline 3.1.1 also describes a $0 "7-day Trial" in-app purchase for this kind of trial.
 - **Status:** the purchase code is a placeholder until it is connected to the App Store.
 

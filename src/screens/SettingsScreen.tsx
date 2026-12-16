@@ -1,21 +1,28 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { CATEGORY_STYLE, type KarmaAction } from '../actions';
+import { CATEGORY_STYLE, SHARE_ACTION, type KarmaAction } from '../actions';
 import Chips, { hourLabel } from '../components/Chips';
 import { DAILY_GOAL_OPTIONS } from '../engine';
 import { UNLOCK_PRICE } from '../purchases';
 import type { Settings } from '../storage';
+import { SUPPORT_EMAIL, contactSupport } from '../support';
 import { colors } from '../theme';
 
 type Props = {
   settings: Settings;
   customActions: KarmaAction[];
   unlocked: boolean;
+  /** Free tier after the trial: goals and reminders need the unlock. */
+  limited: boolean;
   trialDaysLeft: number;
+  /** Shown when a purchase or restore could not go through. */
+  message: string | null;
   onChange: (s: Settings) => void;
   onRemoveCustom: (id: string) => void;
+  onShare: () => void;
   onRestore: () => void;
+  /** Opens the unlock screen. */
   onUnlock: () => void;
   onBack: () => void;
 };
@@ -24,8 +31,10 @@ const NUDGE_HOURS = [15, 16, 17, 18, 19, 20];
 const PROMPT_HOURS = [8, 9, 10, 11, 12];
 
 export default function SettingsScreen(props: Props) {
-  const { settings, onChange } = props;
+  const { settings, limited, onChange } = props;
   const [name, setName] = useState(settings.koalaName);
+  // Set only if the phone has no mail app, so the address can be read and copied instead.
+  const [showSupportEmail, setShowSupportEmail] = useState(false);
   const set = (patch: Partial<Settings>) => onChange({ ...settings, ...patch });
 
   return (
@@ -54,27 +63,39 @@ export default function SettingsScreen(props: Props) {
 
         <Text style={styles.section}>Daily goal</Text>
         <View style={styles.card}>
-          <Chips options={DAILY_GOAL_OPTIONS} value={settings.dailyGoal} onChange={(dailyGoal) => set({ dailyGoal })} />
-          <Text style={styles.hint}>Karma points per day. Pick what feels doable.</Text>
+          {limited ? (
+            <LockedNote onUnlock={props.onUnlock} what="Daily and weekly goals" />
+          ) : (
+            <>
+              <Chips options={DAILY_GOAL_OPTIONS} value={settings.dailyGoal} onChange={(dailyGoal) => set({ dailyGoal })} />
+              <Text style={styles.hint}>Karma points per day. Pick what feels doable.</Text>
+            </>
+          )}
         </View>
 
         <Text style={styles.section}>Reminders</Text>
         <View style={styles.card}>
-          <View style={styles.row}>
-            <Text style={styles.label}>Goal reminder</Text>
-            <Switch value={settings.nudgesOn} onValueChange={(nudgesOn) => set({ nudgesOn })} trackColor={{ true: colors.accent }} />
-          </View>
-          {settings.nudgesOn && (
-            <Chips options={NUDGE_HOURS} value={settings.nudgeHour} label={hourLabel} onChange={(nudgeHour) => set({ nudgeHour })} />
-          )}
-          <Text style={styles.hint}>Only sent when you&apos;re still under today&apos;s goal.</Text>
+          {limited ? (
+            <LockedNote onUnlock={props.onUnlock} what="Reminders and the daily karma idea" />
+          ) : (
+            <>
+              <View style={styles.row}>
+                <Text style={styles.label}>Goal reminder</Text>
+                <Switch value={settings.nudgesOn} onValueChange={(nudgesOn) => set({ nudgesOn })} trackColor={{ true: colors.accent }} />
+              </View>
+              {settings.nudgesOn && (
+                <Chips options={NUDGE_HOURS} value={settings.nudgeHour} label={hourLabel} onChange={(nudgeHour) => set({ nudgeHour })} />
+              )}
+              <Text style={styles.hint}>Only sent when you&apos;re still under today&apos;s goal.</Text>
 
-          <View style={[styles.row, { marginTop: 16 }]}>
-            <Text style={styles.label}>Daily karma idea</Text>
-            <Switch value={settings.promptsOn} onValueChange={(promptsOn) => set({ promptsOn })} trackColor={{ true: colors.accent }} />
-          </View>
-          {settings.promptsOn && (
-            <Chips options={PROMPT_HOURS} value={settings.promptHour} label={hourLabel} onChange={(promptHour) => set({ promptHour })} />
+              <View style={[styles.row, { marginTop: 16 }]}>
+                <Text style={styles.label}>Daily karma idea</Text>
+                <Switch value={settings.promptsOn} onValueChange={(promptsOn) => set({ promptsOn })} trackColor={{ true: colors.accent }} />
+              </View>
+              {settings.promptsOn && (
+                <Chips options={PROMPT_HOURS} value={settings.promptHour} label={hourLabel} onChange={(promptHour) => set({ promptHour })} />
+              )}
+            </>
           )}
         </View>
 
@@ -99,13 +120,35 @@ export default function SettingsScreen(props: Props) {
 
         <Text style={styles.section}>Koala Karma</Text>
         <View style={styles.card}>
+          <Pressable style={styles.row} onPress={props.onShare} accessibilityRole="button">
+            <Text style={styles.label}>Tell a friend</Text>
+            <Text style={styles.sharePoints}>+{SHARE_ACTION.points} karma ›</Text>
+          </Pressable>
+          <View style={styles.divider} />
+          <Pressable
+            style={styles.row}
+            onPress={() => contactSupport().catch(() => setShowSupportEmail(true))}
+            accessibilityRole="button"
+          >
+            <Text style={styles.label}>Contact support</Text>
+            <Text style={styles.link}>›</Text>
+          </Pressable>
+          {showSupportEmail && <Text style={styles.hint} selectable>Email {SUPPORT_EMAIL}</Text>}
+          <View style={styles.divider} />
           {props.unlocked ? (
             <Text style={styles.label}>Unlocked. Thank you for your support!</Text>
           ) : (
             <>
               <Text style={styles.label}>
-                Free trial: {props.trialDaysLeft} {props.trialDaysLeft === 1 ? 'day' : 'days'} left
+                {limited
+                  ? 'Free: log all the karma you like'
+                  : `Free trial: ${props.trialDaysLeft} ${props.trialDaysLeft === 1 ? 'day' : 'days'} left`}
               </Text>
+              {limited && (
+                <Text style={styles.hint}>
+                  Streaks, badges, outfits, goals, history and reminders come with the unlock.
+                </Text>
+              )}
               <Pressable onPress={props.onUnlock} style={styles.unlock} accessibilityRole="button">
                 <Text style={styles.unlockText}>Unlock forever for {UNLOCK_PRICE}</Text>
               </Pressable>
@@ -114,9 +157,20 @@ export default function SettingsScreen(props: Props) {
           <Pressable onPress={props.onRestore} hitSlop={8} accessibilityRole="button" style={{ marginTop: 12 }}>
             <Text style={styles.link}>Restore purchase</Text>
           </Pressable>
+          {props.message && <Text style={styles.message}>{props.message}</Text>}
         </View>
       </ScrollView>
     </View>
+  );
+}
+
+/** Stands in for a setting that needs the one-time unlock. */
+function LockedNote({ what, onUnlock }: { what: string; onUnlock: () => void }) {
+  return (
+    <Pressable onPress={onUnlock} accessibilityRole="button">
+      <Text style={styles.label}>{what} come with the unlock</Text>
+      <Text style={[styles.link, { marginTop: 6 }]}>Unlock for {UNLOCK_PRICE} ›</Text>
+    </Pressable>
   );
 }
 
@@ -137,4 +191,7 @@ const styles = StyleSheet.create({
   unlock: { backgroundColor: colors.accent, borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
   unlockText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
   link: { color: colors.accent, fontSize: 15, fontWeight: '700' },
+  message: { fontSize: 14, color: '#E0405F' },
+  sharePoints: { fontSize: 15, fontWeight: '800', color: colors.accent },
+  divider: { height: 1, backgroundColor: '#E5E5E5' },
 });

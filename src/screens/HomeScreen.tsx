@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { CATEGORY_STYLE, type KarmaAction } from '../actions';
+import { CATEGORY_STYLE, SHARE_ACTION, type KarmaAction } from '../actions';
 import Celebration, { type CelebrationInfo } from '../components/Celebration';
 import Koala from '../components/Koala';
 import { colors } from '../theme';
@@ -12,6 +12,8 @@ export type LastLog = { key: number; title: string; points: number; reaction: st
 type Props = {
   koalaName: string;
   outfit: string;
+  /** Free tier after the trial: logging still works, everything built on the streak is hidden. */
+  limited: boolean;
   todayPoints: number;
   goal: number;
   weekPoints: number;
@@ -29,11 +31,13 @@ type Props = {
   onHistory: () => void;
   onSettings: () => void;
   onBadges: () => void;
+  onUnlock: () => void;
+  onShare: () => void;
   onCelebrationEnd: () => void;
 };
 
 export default function HomeScreen(props: Props) {
-  const { koalaName, todayPoints, goal, weekPoints, weeklyGoal, streaks, idea, lastLog, celebration } = props;
+  const { koalaName, limited, todayPoints, goal, weekPoints, weeklyGoal, streaks, idea, lastLog, celebration } = props;
   const progress = Math.min(todayPoints / goal, 1);
   const weekProgress = Math.min(weekPoints / weeklyGoal, 1);
   const ideaStyle = CATEGORY_STYLE[idea.category];
@@ -41,9 +45,13 @@ export default function HomeScreen(props: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.topBar}>
-        <Pressable onPress={props.onHistory} hitSlop={12} accessibilityRole="button">
-          <Text style={styles.topLink}>History</Text>
-        </Pressable>
+        {limited ? (
+          <View style={styles.topSpacer} />
+        ) : (
+          <Pressable onPress={props.onHistory} hitSlop={12} accessibilityRole="button">
+            <Text style={styles.topLink}>History</Text>
+          </Pressable>
+        )}
         <Text style={styles.title}>Koala Karma</Text>
         <Pressable onPress={props.onSettings} hitSlop={12} accessibilityRole="button">
           <Text style={styles.topLink}>Settings</Text>
@@ -56,39 +64,56 @@ export default function HomeScreen(props: Props) {
           {lastLog && !celebration && <Reaction key={lastLog.key} log={lastLog} name={koalaName} />}
         </View>
 
-        <Text style={styles.points}>
-          {todayPoints} / {goal} karma today
-        </Text>
-        <View style={styles.barTrack}>
-          <View style={[styles.barFill, { width: `${progress * 100}%` }]} />
-        </View>
-        <Text style={styles.caption}>
-          {progress >= 1
-            ? `Goal reached! ${koalaName} is glowing.`
-            : `${goal - todayPoints} more to make ${koalaName} glow.`}
-        </Text>
-
-        <View style={styles.week}>
-          <View style={styles.weekRow}>
-            <Text style={styles.weekLabel}>This week</Text>
-            <Text style={styles.weekLabel}>
-              {weekPoints} / {weeklyGoal} karma{weekProgress >= 1 ? ' ✓' : ''}
+        {limited ? (
+          <>
+            <Text style={styles.points}>
+              {todayPoints} karma today
             </Text>
-          </View>
-          <View style={styles.weekTrack}>
-            <View style={[styles.weekFill, { width: `${weekProgress * 100}%` }]} />
-          </View>
-        </View>
+            <Text style={styles.caption}>Every kind thing still counts, and {koalaName} still notices.</Text>
+          </>
+        ) : (
+          <>
+            <Text style={styles.points}>
+              {todayPoints} / {goal} karma today
+            </Text>
+            <View style={styles.barTrack}>
+              <View style={[styles.barFill, { width: `${progress * 100}%` }]} />
+            </View>
+            <Text style={styles.caption}>
+              {progress >= 1
+                ? `Goal reached! ${koalaName} is glowing.`
+                : `${goal - todayPoints} more to make ${koalaName} glow.`}
+            </Text>
+          </>
+        )}
 
-        <View style={styles.stats}>
-          <Stat label="Day streak" value={streaks.days} />
-          <Stat label="Weeks" value={streaks.weeks} />
-          <Stat label="Months" value={streaks.months} />
-          <Pressable onPress={props.onBadges} style={styles.stat} accessibilityRole="button" accessibilityLabel="Badges">
-            <Text style={styles.statValue}>🏅 {props.badgeCount}</Text>
-            <Text style={[styles.statLabel, { color: colors.accent, fontWeight: '700' }]}>Badges</Text>
-          </Pressable>
-        </View>
+        {limited && <UnlockCard name={koalaName} onUnlock={props.onUnlock} />}
+
+        {!limited && (
+          <>
+            <View style={styles.week}>
+              <View style={styles.weekRow}>
+                <Text style={styles.weekLabel}>This week</Text>
+                <Text style={styles.weekLabel}>
+                  {weekPoints} / {weeklyGoal} karma{weekProgress >= 1 ? ' ✓' : ''}
+                </Text>
+              </View>
+              <View style={styles.weekTrack}>
+                <View style={[styles.weekFill, { width: `${weekProgress * 100}%` }]} />
+              </View>
+            </View>
+
+            <View style={styles.stats}>
+              <Stat label="Day streak" value={streaks.days} />
+              <Stat label="Weeks" value={streaks.weeks} />
+              <Stat label="Months" value={streaks.months} />
+              <Pressable onPress={props.onBadges} style={styles.stat} accessibilityRole="button" accessibilityLabel="Badges">
+                <Text style={styles.statValue}>🏅 {props.badgeCount}</Text>
+                <Text style={[styles.statLabel, { color: colors.accent, fontWeight: '700' }]}>Badges</Text>
+              </Pressable>
+            </View>
+          </>
+        )}
 
         <View style={styles.idea}>
           <View style={styles.ideaHeader}>
@@ -112,6 +137,17 @@ export default function HomeScreen(props: Props) {
             </Pressable>
           </View>
         </View>
+
+        <Pressable style={styles.share} onPress={props.onShare} accessibilityRole="button">
+          <View style={styles.shareIcon}>
+            <MaterialCommunityIcons name={SHARE_ACTION.icon} size={24} color="#FFFFFF" />
+          </View>
+          <View style={styles.shareText}>
+            <Text style={styles.shareTitle}>Share with a friend</Text>
+            <Text style={styles.shareBody}>Spreading kindness counts too</Text>
+          </View>
+          <Text style={styles.sharePoints}>+{SHARE_ACTION.points}</Text>
+        </Pressable>
       </ScrollView>
 
       <View style={styles.bottom}>
@@ -123,6 +159,21 @@ export default function HomeScreen(props: Props) {
 
       {celebration && <Celebration info={celebration} onDone={props.onCelebrationEnd} />}
     </View>
+  );
+}
+
+/** The free tier's gentle invitation. Tapping it opens the full unlock screen. */
+function UnlockCard({ name, onUnlock }: { name: string; onUnlock: () => void }) {
+  return (
+    <Pressable style={styles.unlockCard} onPress={onUnlock} accessibilityRole="button">
+      <Text style={styles.unlockKicker}>Free forever</Text>
+      <Text style={styles.unlockTitle}>Log all the karma you like</Text>
+      <Text style={styles.unlockBody}>
+        Streaks, badges, outfits, goals, history and reminders come with the one-time unlock. {name} is still counting
+        every kind thing you log, so your streak will be there waiting.
+      </Text>
+      <Text style={styles.unlockLink}>See what you get ›</Text>
+    </Pressable>
   );
 }
 
@@ -206,6 +257,23 @@ const styles = StyleSheet.create({
   weekTrack: { height: 8, borderRadius: 4, backgroundColor: colors.border, marginTop: 6, overflow: 'hidden' },
   weekFill: { height: '100%', backgroundColor: '#3CC46B' },
 
+  topSpacer: { width: 56 },
+
+  unlockCard: {
+    width: '100%',
+    marginTop: 18,
+    backgroundColor: colors.card,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: colors.accent,
+    borderRadius: 18,
+    padding: 16,
+  },
+  unlockKicker: { fontSize: 13, fontWeight: '800', color: colors.accent },
+  unlockTitle: { fontSize: 18, fontWeight: '800', color: colors.text, marginTop: 2 },
+  unlockBody: { fontSize: 14, color: colors.muted, marginTop: 6, lineHeight: 20 },
+  unlockLink: { fontSize: 15, fontWeight: '800', color: colors.accent, marginTop: 10 },
+
   stats: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 18 },
   stat: { alignItems: 'center', flex: 1 },
   statValue: { fontSize: 24, fontWeight: '700', color: colors.text },
@@ -228,6 +296,25 @@ const styles = StyleSheet.create({
   ideaText: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
   ideaButton: { borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14 },
   ideaButtonText: { color: '#FFFFFF', fontWeight: '800' },
+
+  share: {
+    width: '100%',
+    marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.card,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: '#E5E5E5',
+    borderRadius: 18,
+    padding: 14,
+  },
+  shareIcon: { width: 44, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: CATEGORY_STYLE.Kindness.color },
+  shareText: { flex: 1 },
+  shareTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
+  shareBody: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  sharePoints: { fontSize: 18, fontWeight: '800', color: CATEGORY_STYLE.Kindness.color },
 
   bottom: { paddingHorizontal: 20, paddingBottom: 16, paddingTop: 8 },
   undoBar: {

@@ -8,7 +8,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.andrewmiller.koalakarma"
+      "bundleIdentifier": "com.koalakarma.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -31,7 +31,8 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }

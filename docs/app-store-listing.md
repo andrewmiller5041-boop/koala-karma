@@ -15,7 +15,7 @@ Copy for the App Store Connect listing. Character limits are as I understand App
 | Price | Free, with an in-app purchase |  |
 | In-app purchase | Koala Karma Unlock, $4.99, non-consumable |  |
 | Age rating | 4+ (no objectionable content) |  |
-| Support URL | Needed: a web page or email contact |  |
+| Support URL | Needed: a web page. Apple wants an http(s) URL here, so put koalakarmasupport@gmail.com on a support page in the `koala-karma-site` repo and link that |  |
 | Privacy policy URL | Needed: link to the hosted privacy policy |  |
 
 ## Promotional text and description
@@ -44,10 +44,11 @@ STAY MOTIVATED
 - Outfits for your koala, unlocked by your badges
 - A fresh karma idea every day when you're not sure what to do
 - Gentle reminders, only when you're still under your goal
+- 10 karma for sharing Koala Karma with a friend
 
 PRIVATE BY DESIGN No account, no ads, no tracking. Everything stays on your phone.
 
-FREE TO TRY Use everything free for 7 days. Then unlock Koala Karma forever with a one-time purchase of $4.99. No subscription.
+FREE TO TRY Use everything free for 7 days. After that, logging your karma stays free forever. Unlock the goals, streak, badges, outfits, history and reminders whenever you like with a one-time purchase of $4.99. No subscription.
 
 ## Keywords
 
@@ -75,11 +76,10 @@ Five screenshots, each with a short caption above the phone. Take them from the 
 
 **Notes for the App Review team:**
 
-Koala Karma stores all data on the device. There is no account or login. The app includes a 7-day free trial; after it ends, the app offers a one-time $4.99 non-consumable unlock. Notifications are local reminders only.
+Koala Karma stores all data on the device. There is no account or login. The app includes a 7-day free trial. When the trial ends the app is not locked: users can still log their karma and see each day's total for free, with no time limit. The one-time $4.99 non-consumable unlock adds the daily and weekly goals, the streak, badges, koala outfits, full history and reminders. Notifications are local reminders only.
 
 **Still open before submitting:**
 
-- [ ] Decide what the app does after the trial: lock fully, or keep basic logging free
 - [ ] Host the privacy policy and add its link
-- [ ] Add a support email or page
+- [ ] Put koalakarmasupport@gmail.com on a support page in `koala-karma-site` and use its URL as the Support URL
 - [ ] Take the five screenshots

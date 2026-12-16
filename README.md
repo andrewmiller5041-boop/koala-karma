@@ -29,7 +29,7 @@ The original SwiftUI version is saved on the `swift-version` branch.
 
 ## Privacy policy
 
-`docs/privacy.html` is the app's privacy policy. Host it anywhere public (for example GitHub Pages or your own website) and put its link in App Store Connect. Fill in the support email first.
+`docs/privacy.html` is the app's privacy policy. Host it anywhere public (for example GitHub Pages or your own website) and put its link in App Store Connect. Support email: koalakarmasupport@gmail.com.
 
 ## Before release: connect the $4.99 unlock
 

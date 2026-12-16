@@ -53,7 +53,7 @@ export default function OnboardingScreen({ initial, onFinish }: { initial: Setti
     },
     {
       title: `Your ${TRIAL_DAYS}-day free trial starts now`,
-      body: `Try everything free for ${TRIAL_DAYS} days. After that, unlock Koala Karma forever for ${UNLOCK_PRICE}, one time. No subscription.`,
+      body: `Try everything free for ${TRIAL_DAYS} days. After that you can keep logging karma for free, and unlock the rest forever for ${UNLOCK_PRICE}, one time. No subscription.`,
       content: null,
       progress: 1,
     },

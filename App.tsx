@@ -3,11 +3,12 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, AppState, Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { ACTIONS, type KarmaAction } from './src/actions';
+import { ACTIONS, SHARE_ACTION, type KarmaAction } from './src/actions';
 import type { CelebrationInfo } from './src/components/Celebration';
 import {
   MONTH_BONUS_POINTS,
   badgeName,
+  badgesFromHistory,
   dailyStreak,
   dayKey,
   ideaIndex,
@@ -20,10 +21,11 @@ import {
   weekPoints,
   type LogEntry,
 } from './src/engine';
-import { refreshReminders, requestPermission } from './src/notifications';
+import { cancelReminders, refreshReminders, requestPermission } from './src/notifications';
 import { outfitForBadge } from './src/outfits';
 import { purchaseUnlock, restorePurchases } from './src/purchases';
 import { pickReaction } from './src/reactions';
+import { shareApp } from './src/share';
 import BadgesScreen from './src/screens/BadgesScreen';
 import HistoryScreen from './src/screens/HistoryScreen';
 import HomeScreen, { type LastLog } from './src/screens/HomeScreen';
@@ -50,7 +52,7 @@ import {
 } from './src/storage';
 import { colors } from './src/theme';
 
-type Screen = 'home' | 'history' | 'settings' | 'badges';
+type Screen = 'home' | 'history' | 'settings' | 'badges' | 'paywall';
 
 /** The last log, plus what it added, so Undo can take it all back. */
 type UndoableLog = LastLog & { entryIds: string[]; badgeDays: number | null };
@@ -120,7 +122,13 @@ export default function App() {
     months: periodStreak('month', todayKey, points),
   };
   const trialLeft = trialDaysLeft(startKey, todayKey);
-  const locked = !unlocked && trialLeft === 0;
+  /**
+   * Free tier: once the trial is over and the app isn't unlocked, logging karma stays
+   * free forever. Everything built on the streak waits behind the one-time unlock.
+   */
+  const limited = !unlocked && trialLeft === 0;
+  // Nothing in the free tier should be left on screen if the trial runs out mid-session.
+  const visibleScreen: Screen = limited && (screen === 'history' || screen === 'badges') ? 'home' : screen;
 
   const allActions = useMemo(() => [...ACTIONS, ...customActions], [customActions]);
   const idea = allActions[ideaIndex(todayKey, allActions.length, ideaShuffle)];
@@ -128,8 +136,12 @@ export default function App() {
   // Rebuild reminders whenever progress or settings change.
   useEffect(() => {
     if (!loaded || !settings.onboarded) return;
+    if (limited) {
+      cancelReminders().catch(() => {});
+      return;
+    }
     refreshReminders(todayPoints >= goal, settings).catch(() => {});
-  }, [loaded, todayPoints, goal, settings]);
+  }, [loaded, limited, todayPoints, goal, settings]);
 
   const updateSettings = useCallback((next: Settings) => {
     setSettings(next);
@@ -141,11 +153,12 @@ export default function App() {
       const date = new Date().toISOString();
       const added: LogEntry[] = [{ id: newId(), actionId: action.id, title: action.title, points: action.points, date }];
 
-      // Did this log extend the streak to a badge milestone?
+      // Did this log extend the streak to a badge milestone? The free tier keeps no
+      // streak, so it earns no badge now; unlocking rebuilds them from these same entries.
       const streakBefore = dailyStreak(todayKey, points);
       const streakAfter = dailyStreak(todayKey, { ...points, [todayKey]: todayPoints + action.points });
       const newBadge =
-        streakAfter > streakBefore && isBadgeMilestone(streakAfter) && !badges.some((b) => b.days === streakAfter)
+        !limited && streakAfter > streakBefore && isBadgeMilestone(streakAfter) && !badges.some((b) => b.days === streakAfter)
           ? streakAfter
           : null;
       const monthMilestone = newBadge !== null && isMonthMilestone(newBadge);
@@ -177,7 +190,7 @@ export default function App() {
 
       // Pick the biggest celebration that applies to this log.
       const earned = added.reduce((sum, e) => sum + e.points, 0);
-      const hitDailyGoal = todayPoints < goal && todayPoints + earned >= goal;
+      const hitDailyGoal = !limited && todayPoints < goal && todayPoints + earned >= goal;
       const outfit = newBadge !== null ? outfitForBadge(newBadge) : undefined;
       const outfitLine = outfit ? ` New outfit unlocked: ${outfit.name}!` : '';
       let info: CelebrationInfo | null = null;
@@ -205,7 +218,7 @@ export default function App() {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
       }
     },
-    [todayKey, points, todayPoints, goal, badges, settings.koalaName],
+    [todayKey, points, todayPoints, goal, badges, limited, settings.koalaName],
   );
 
   /** Takes back the last log, including any bonus and badge it earned. */
@@ -227,6 +240,18 @@ export default function App() {
     setCelebration(null);
     setLastLog(null);
   }, [lastLog, badges, settings, updateSettings]);
+
+  /**
+   * Share the app with a friend. The karma is logged like any other action, but only
+   * after the share sheet reports a real share, so dismissing it earns nothing.
+   */
+  const shareWithFriend = useCallback(async () => {
+    try {
+      if (await shareApp()) logAction(SHARE_ACTION);
+    } catch {
+      // No share sheet available (the web preview has none). Nothing to log.
+    }
+  }, [logAction]);
 
   const dismissLastLog = useCallback(() => setLastLog(null), []);
   const endCelebration = useCallback(() => setCelebration(null), []);
@@ -260,12 +285,40 @@ export default function App() {
     }
   };
 
+  /**
+   * Hands back every badge the logged history already earned, which is how a long
+   * stretch of free logging turns into a real streak the moment the user unlocks.
+   * Badges are kept once earned, so this only ever adds. Past month bonuses are not
+   * paid out retroactively, since that would rewrite points in weeks already counted.
+   */
+  const restoreEarnedBadges = useCallback(() => {
+    const merged = [...badges];
+    for (const badge of badgesFromHistory(todayKey, points)) {
+      if (!merged.some((b) => b.days === badge.days)) merged.push(badge);
+    }
+    if (merged.length === badges.length) return;
+    merged.sort((a, b) => a.days - b.days);
+    setBadges(merged);
+    saveBadges(merged);
+
+    const streak = dailyStreak(todayKey, points);
+    const best = merged[merged.length - 1];
+    setCelebration({
+      title: streak > 0 ? `Welcome back, ${streak} day streak!` : 'Your badges were waiting!',
+      message: `${settings.koalaName} counted every kind thing you logged. ${badgeName(best.days)} unlocked!`,
+      big: true,
+      badgeDays: best.days,
+    });
+  }, [badges, points, todayKey, settings.koalaName]);
+
   const unlock = async () => {
     setPurchaseMessage(null);
     try {
       if (await purchaseUnlock()) {
         setUnlocked(true);
         saveUnlocked(true);
+        setScreen('home');
+        restoreEarnedBadges();
       }
     } catch {
       setPurchaseMessage("Purchases aren't available right now. Please try again later.");
@@ -278,6 +331,8 @@ export default function App() {
       if (await restorePurchases()) {
         setUnlocked(true);
         saveUnlocked(true);
+        setScreen('home');
+        restoreEarnedBadges();
       } else {
         setPurchaseMessage('No previous purchase was found for this Apple ID.');
       }
@@ -295,23 +350,14 @@ export default function App() {
     );
   } else if (!settings.onboarded) {
     content = <OnboardingScreen initial={settings} onFinish={finishOnboarding} />;
-  } else if (locked) {
-    content = (
-      <PaywallScreen
-        koalaName={settings.koalaName}
-        outfit={settings.outfit}
-        message={purchaseMessage}
-        onUnlock={unlock}
-        onRestore={restore}
-      />
-    );
   } else {
     content = (
       <>
-        {screen === 'home' && (
+        {visibleScreen === 'home' && (
           <HomeScreen
             koalaName={settings.koalaName}
             outfit={settings.outfit}
+            limited={limited}
             todayPoints={todayPoints}
             goal={goal}
             weekPoints={thisWeekPoints}
@@ -329,10 +375,22 @@ export default function App() {
             onHistory={() => setScreen('history')}
             onSettings={() => setScreen('settings')}
             onBadges={() => setScreen('badges')}
+            onUnlock={() => setScreen('paywall')}
+            onShare={shareWithFriend}
             onCelebrationEnd={endCelebration}
           />
         )}
-        {screen === 'badges' && (
+        {visibleScreen === 'paywall' && (
+          <PaywallScreen
+            koalaName={settings.koalaName}
+            outfit={settings.outfit}
+            message={purchaseMessage}
+            onUnlock={unlock}
+            onRestore={restore}
+            onClose={() => setScreen('home')}
+          />
+        )}
+        {visibleScreen === 'badges' && (
           <BadgesScreen
             badges={badges}
             currentStreak={streaks.days}
@@ -341,16 +399,19 @@ export default function App() {
             onBack={() => setScreen('home')}
           />
         )}
-        {screen === 'history' && <HistoryScreen entries={entries} onRemove={removeEntry} onBack={() => setScreen('home')} />}
-        {screen === 'settings' && (
+        {visibleScreen === 'history' && <HistoryScreen entries={entries} onRemove={removeEntry} onBack={() => setScreen('home')} />}
+        {visibleScreen === 'settings' && (
           <SettingsScreen
             settings={settings}
             customActions={customActions}
             unlocked={unlocked}
+            limited={limited}
             trialDaysLeft={trialLeft}
+            message={purchaseMessage}
             onChange={updateSettings}
             onRemoveCustom={removeCustom}
-            onUnlock={unlock}
+            onShare={shareWithFriend}
+            onUnlock={() => setScreen('paywall')}
             onRestore={restore}
             onBack={() => setScreen('home')}
           />

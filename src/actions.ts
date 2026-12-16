@@ -66,3 +66,18 @@ export const ACTIONS: KarmaAction[] = [
   { id: 'litter', title: 'Pick up litter in your community', category: 'Charity', points: 1, icon: 'trash-can' },
   { id: 'snack', title: 'Give someone in need a snack or water', category: 'Charity', points: 1, icon: 'bottle-soda' },
 ];
+
+/**
+ * Sharing the app with a friend, worth 10 karma.
+ *
+ * Deliberately kept out of ACTIONS: it is earned by actually opening the share
+ * sheet from Home or Settings, not by tapping a tile in the Log karma list, and
+ * it should never turn up as the daily idea.
+ */
+export const SHARE_ACTION: KarmaAction = {
+  id: 'share-app',
+  title: 'Share Koala Karma with a friend',
+  category: 'Kindness',
+  points: 10,
+  icon: 'account-multiple-plus',
+};

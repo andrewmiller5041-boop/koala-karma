@@ -163,3 +163,31 @@ export function ideaIndex(todayKey: string, count: number, shuffle: number): num
   for (const ch of todayKey) hash = (hash * 31 + ch.charCodeAt(0)) % 100003;
   return (hash + shuffle) % count;
 }
+
+// MARK: Rebuilding a streak after the free tier
+
+/**
+ * Every badge the logged history has already earned, in the order it was earned.
+ *
+ * Free users after the trial keep logging karma, but no streak is tracked and no
+ * badge is awarded at the time. When they unlock, this walks their whole history
+ * and hands back the badges those days really earned, so loyal free logging is
+ * never thrown away. A milestone reached twice is still only one badge, dated
+ * the first time it happened.
+ */
+export function badgesFromHistory(todayKey: string, points: PointsByDay): { days: number; earnedOn: string }[] {
+  const logged = Object.keys(points)
+    .filter((key) => (points[key] ?? 0) > 0)
+    .sort();
+  if (logged.length === 0) return [];
+
+  const earned: { days: number; earnedOn: string }[] = [];
+  let streak = 0;
+  for (let day = logged[0]; day <= todayKey; day = addDays(day, 1)) {
+    streak = (points[day] ?? 0) > 0 ? streak + 1 : 0;
+    if (isBadgeMilestone(streak) && !earned.some((b) => b.days === streak)) {
+      earned.push({ days: streak, earnedOn: day });
+    }
+  }
+  return earned;
+}

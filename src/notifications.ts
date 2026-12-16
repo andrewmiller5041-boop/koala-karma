@@ -64,3 +64,8 @@ export async function refreshReminders(goalMetToday: boolean, settings: Settings
     }
   }
 }
+
+/** Turns every reminder off. Used while the free tier is on, since reminders need the unlock. */
+export async function cancelReminders() {
+  await Notifications.cancelAllScheduledNotificationsAsync();
+}
