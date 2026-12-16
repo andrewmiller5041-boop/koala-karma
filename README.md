@@ -20,6 +20,8 @@ The original SwiftUI version is saved on the `swift-version` branch.
 
 - **Daily goal:** starts at 3 and goes up by 1 only after a day the goal was hit, up to 10. A missed day keeps the same goal.
 - **Streak:** breaks only on a day with zero points. Each day ends at 11:59 PM local time.
+- **Weekly goal:** 25 karma points in the first calendar week (Sunday to Saturday), 35 every week after.
+- **Badges:** for streaks of 7 days, 1 month, 2 months, 3 months, then every month after. Month badges add 10 bonus karma and a bigger celebration.
 - **Weekly and monthly streaks:** placeholder rule (any points logged in that week or month) until the spec decides.
 - **5 PM reminder:** only when you're still under today's goal.
 

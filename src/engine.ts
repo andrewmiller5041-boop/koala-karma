@@ -103,3 +103,59 @@ export function periodStreak(kind: 'week' | 'month', todayKey: string, points: P
   }
   return streak;
 }
+
+// MARK: Weekly goal (calendar weeks, Sunday to Saturday, counted in points)
+
+export const FIRST_WEEK_GOAL = 25;
+export const WEEKLY_GOAL = 35;
+
+/** Sunday that starts the week containing this day. */
+export function weekStartKey(key: string): string {
+  return addDays(key, -keyToDate(key).getDay());
+}
+
+/** 25 during the calendar week the user started in, 35 every week after. */
+export function weeklyGoalFor(todayKey: string, startKey: string): number {
+  return weekStartKey(todayKey) === weekStartKey(startKey) ? FIRST_WEEK_GOAL : WEEKLY_GOAL;
+}
+
+/** Points earned so far this week (Sunday through today). */
+export function weekPoints(todayKey: string, points: PointsByDay): number {
+  let total = 0;
+  let day = weekStartKey(todayKey);
+  while (day <= todayKey) {
+    total += points[day] ?? 0;
+    day = addDays(day, 1);
+  }
+  return total;
+}
+
+// MARK: Streak badges
+
+/** Bonus karma added when a streak reaches a month milestone (30, 60, 90...). */
+export const MONTH_BONUS_POINTS = 10;
+
+/** Badges at 7, 30, 60 and 90 days, then every 30 days after that. */
+export function isBadgeMilestone(streakDays: number): boolean {
+  return streakDays === 7 || (streakDays >= 30 && streakDays % 30 === 0);
+}
+
+export function isMonthMilestone(streakDays: number): boolean {
+  return streakDays >= 30 && streakDays % 30 === 0;
+}
+
+/** The next `count` badge milestones above the ones already earned. */
+export function upcomingMilestones(earned: number[], count: number): number[] {
+  const result: number[] = [];
+  for (let n = 7; result.length < count; n = n < 30 ? 30 : n + 30) {
+    if (!earned.includes(n)) result.push(n);
+  }
+  return result;
+}
+
+export function badgeName(days: number): string {
+  if (days === 7) return '1-week streak';
+  if (days === 30) return '1-month streak';
+  if (days % 30 === 0) return `${days / 30}-month streak`;
+  return `${days}-day streak`;
+}

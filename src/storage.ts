@@ -6,6 +6,7 @@ const KEYS = {
   entries: 'koala.entries',
   startDate: 'koala.startDate',
   settings: 'koala.settings',
+  badges: 'koala.badges',
 };
 
 export type Settings = {
@@ -35,3 +36,9 @@ export const saveSettings = (settings: Settings) =>
 /** The day the user first opened the app ("YYYY-MM-DD"), or null on first launch. */
 export const loadStartDate = () => AsyncStorage.getItem(KEYS.startDate);
 export const saveStartDate = (key: string) => AsyncStorage.setItem(KEYS.startDate, key);
+
+/** A streak badge the user has earned. */
+export type EarnedBadge = { days: number; earnedOn: string };
+
+export const loadBadges = () => readJSON<EarnedBadge[]>(KEYS.badges, []);
+export const saveBadges = (badges: EarnedBadge[]) => AsyncStorage.setItem(KEYS.badges, JSON.stringify(badges));

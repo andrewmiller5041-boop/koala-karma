@@ -1,30 +1,39 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Celebration from '../components/Celebration';
+import Celebration, { type CelebrationInfo } from '../components/Celebration';
 import Koala from '../components/Koala';
 import { colors } from '../theme';
 
 type Props = {
   todayPoints: number;
   goal: number;
+  weekPoints: number;
+  weeklyGoal: number;
+  badgeCount: number;
+  onBadges: () => void;
   streaks: { days: number; weeks: number; months: number };
   onLog: () => void;
   onHistory: () => void;
   onSettings: () => void;
-  celebrating: boolean;
+  celebration: CelebrationInfo | null;
   onCelebrationEnd: () => void;
 };
 
 export default function HomeScreen({
   todayPoints,
   goal,
+  weekPoints,
+  weeklyGoal,
+  badgeCount,
+  onBadges,
   streaks,
   onLog,
   onHistory,
   onSettings,
-  celebrating,
+  celebration,
   onCelebrationEnd,
 }: Props) {
   const progress = Math.min(todayPoints / goal, 1);
+  const weekProgress = Math.min(weekPoints / weeklyGoal, 1);
 
   return (
     <View style={styles.container}>
@@ -38,7 +47,7 @@ export default function HomeScreen({
         </Pressable>
       </View>
 
-      <Koala progress={progress} celebrate={celebrating} />
+      <Koala progress={progress} celebrate={celebration !== null} />
 
       <Text style={styles.points}>
         {todayPoints} / {goal} karma today
@@ -50,11 +59,29 @@ export default function HomeScreen({
         {progress >= 1 ? 'Goal reached! Your koala is glowing.' : 'Every kind act makes your koala happier.'}
       </Text>
 
+      <View style={styles.week}>
+        <View style={styles.weekRow}>
+          <Text style={styles.weekLabel}>This week</Text>
+          <Text style={styles.weekLabel}>
+            {weekPoints} / {weeklyGoal} karma{weekProgress >= 1 ? ' ✓' : ''}
+          </Text>
+        </View>
+        <View style={styles.weekTrack}>
+          <View style={[styles.weekFill, { width: `${weekProgress * 100}%` }]} />
+        </View>
+      </View>
+
       <View style={styles.streaks}>
         <Streak label="Days" value={streaks.days} />
         <Streak label="Weeks" value={streaks.weeks} />
         <Streak label="Months" value={streaks.months} />
       </View>
+
+      <Pressable onPress={onBadges} style={styles.badgesButton} accessibilityRole="button">
+        <Text style={styles.badgesText}>
+          🏅 Badges{badgeCount > 0 ? ` (${badgeCount})` : ''}
+        </Text>
+      </Pressable>
 
       <View style={{ flex: 1 }} />
 
@@ -62,7 +89,7 @@ export default function HomeScreen({
         <Text style={styles.logText}>+ Log karma</Text>
       </Pressable>
 
-      {celebrating && <Celebration onDone={onCelebrationEnd} />}
+      {celebration && <Celebration info={celebration} onDone={onCelebrationEnd} />}
     </View>
   );
 }
@@ -85,7 +112,14 @@ const styles = StyleSheet.create({
   barTrack: { width: '80%', height: 10, borderRadius: 5, backgroundColor: colors.border, marginTop: 10, overflow: 'hidden' },
   barFill: { height: '100%', backgroundColor: colors.accent },
   caption: { marginTop: 8, color: colors.muted },
-  streaks: { flexDirection: 'row', gap: 28, marginTop: 24 },
+  week: { width: '80%', marginTop: 18 },
+  weekRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  weekLabel: { fontSize: 14, fontWeight: '600', color: colors.muted },
+  weekTrack: { height: 8, borderRadius: 4, backgroundColor: colors.border, marginTop: 6, overflow: 'hidden' },
+  weekFill: { height: '100%', backgroundColor: '#3CC46B' },
+  streaks: { flexDirection: 'row', gap: 28, marginTop: 18 },
+  badgesButton: { marginTop: 14, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 20, backgroundColor: '#FFF1DC' },
+  badgesText: { fontSize: 15, fontWeight: '700', color: colors.accent },
   streak: { alignItems: 'center', minWidth: 64 },
   streakValue: { fontSize: 28, fontWeight: '700', color: colors.text },
   streakLabel: { fontSize: 13, color: colors.muted },
