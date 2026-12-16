@@ -27,6 +27,8 @@ Koala Karma is an iPhone app (Expo / React Native, TypeScript) that rewards ever
 
 ## Product rules (decided)
 
+These are the latest decisions. Where `docs/product-spec.md` says something different, follow this list.
+
 - Daily goal: chosen by the user, 3 to 10 points (default 5). Celebration plays once when today's points cross it.
 - Weekly goal: 25 points per calendar week, Sunday to Saturday, counted in points.
 - Points: most actions 1; paying for someone's coffee or meal 2; donating (any amount), volunteering and giving blood 5. Users can add their own actions worth 1, 2 or 5.
