@@ -21,11 +21,15 @@ The original SwiftUI version is saved on the `swift-version` branch.
 ## Rules (from the spec)
 
 - **Daily goal:** chosen by the user (3 to 10 karma points), in onboarding and Settings.
-- **Weekly goal:** 25 karma points in the first calendar week (Sunday to Saturday), 35 every week after.
+- **Weekly goal:** 25 karma points per calendar week (Sunday to Saturday).
 - **Streak:** breaks only on a day with zero points. Each day ends at 11:59 PM local time.
 - **Badges:** for streaks of 7 days, 1 month, 2 months, 3 months, then every month after. Month badges add 10 bonus karma and a bigger celebration. Badges unlock koala outfits.
 - **Reminders:** goal nudge (3 to 8 PM, only when under the goal) and a daily karma idea (8 AM to noon).
 - **Pricing:** free download, 7-day free trial, then a one-time $4.99 unlock.
+
+## Privacy policy
+
+`docs/privacy.html` is the app's privacy policy. Host it anywhere public (for example GitHub Pages or your own website) and put its link in App Store Connect. Fill in the support email first.
 
 ## Before release: connect the $4.99 unlock
 
@@ -57,6 +61,5 @@ The original SwiftUI version is saved on the `swift-version` branch.
 
 - Home Screen widget (needs native iOS widget code and a development build)
 - Professional koala artwork (the current koala is drawn in code)
-- App icon and splash screen
 - Real in-app purchase (see above)
 - App Store listing and the $4.99 price (set in App Store Connect, no code needed)

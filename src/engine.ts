@@ -95,17 +95,11 @@ export function periodStreak(kind: 'week' | 'month', todayKey: string, points: P
 
 // MARK: Weekly goal (calendar weeks, Sunday to Saturday, counted in points)
 
-export const FIRST_WEEK_GOAL = 25;
-export const WEEKLY_GOAL = 35;
+export const WEEKLY_GOAL = 25;
 
 /** Sunday that starts the week containing this day. */
 export function weekStartKey(key: string): string {
   return addDays(key, -keyToDate(key).getDay());
-}
-
-/** 25 during the calendar week the user started in, 35 every week after. */
-export function weeklyGoalFor(todayKey: string, startKey: string): number {
-  return weekStartKey(todayKey) === weekStartKey(startKey) ? FIRST_WEEK_GOAL : WEEKLY_GOAL;
 }
 
 /** Points earned so far this week (Sunday through today). */

@@ -16,8 +16,8 @@ import {
   periodStreak,
   pointsByDay,
   trialDaysLeft,
+  WEEKLY_GOAL,
   weekPoints,
-  weeklyGoalFor,
   type LogEntry,
 } from './src/engine';
 import { refreshReminders, requestPermission } from './src/notifications';
@@ -112,7 +112,7 @@ export default function App() {
   const points = useMemo(() => pointsByDay(entries), [entries]);
   const todayPoints = points[todayKey] ?? 0;
   const goal = settings.dailyGoal;
-  const weeklyGoal = weeklyGoalFor(todayKey, startKey);
+  const weeklyGoal = WEEKLY_GOAL;
   const thisWeekPoints = weekPoints(todayKey, points);
   const streaks = {
     days: dailyStreak(todayKey, points),
