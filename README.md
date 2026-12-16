@@ -1,37 +1,50 @@
-# Koala Karma: starter SwiftUI code
+# Koala Karma
 
-## What's included
+A simple iPhone app that rewards everyday kindness. Log a kind, healthy or charitable act and your koala gets happier and the glow behind it brightens. Built with Expo (React Native + TypeScript), so it can be developed and built from Windows without a Mac.
 
-| File | What it does |
+The original SwiftUI version is saved on the `swift-version` branch.
+
+## What's in here
+
+| Path | What it does |
 | --- | --- |
-| KoalaKarmaApp.swift | App entry point, sets up on-device storage (SwiftData) |
-| Models.swift | The 3 categories, all 36 actions with point values, and the saved log entry |
-| KarmaEngine.swift | Goal ramp (3 up to 10) and streak rules |
-| NotificationManager.swift | 5 PM goal nudge and 11 AM kindness idea (local notifications) |
-| KoalaView.swift | The koala, drawn with shapes, plus the glow that brightens with progress |
-| HomeView.swift | Main screen: koala, points vs goal, streaks, Log button |
-| LogView.swift | Action list grouped by category, one tap to log |
-| HistoryView.swift | Past days with points |
-| SettingsView.swift | Reminder on/off switches |
+| `App.tsx` | Loads saved data, works out today's goal and streaks, switches screens |
+| `src/actions.ts` | The 3 categories and all 36 actions with point values |
+| `src/engine.ts` | Goal ramp (3 up to 10) and streak rules |
+| `src/notifications.ts` | 5 PM goal nudge and 11 AM kindness idea (local notifications) |
+| `src/storage.ts` | Saves everything on the phone |
+| `src/components/Koala.tsx` | The koala and the glow that brightens with progress |
+| `src/screens/` | Home, Log kindness, History and Settings screens |
 
-## Setup (needs a Mac with Xcode)
+## Rules (from the spec)
 
-1. Open Xcode and choose **File > New > Project > iOS > App**.
-2. Name it `KoalaKarma`, set Interface to **SwiftUI** and Storage to **None**.
-3. Set the minimum iOS version to **iOS 17** (needed for SwiftData).
-4. Delete the `ContentView.swift` and `KoalaKarmaApp.swift` files Xcode created.
-5. Drag all the `.swift` files from the `KoalaKarma` folder into the project, with "Copy items if needed" checked.
-6. Plug in your iPhone (or pick a simulator) and press **Run**.
+- **Daily goal:** starts at 3 and goes up by 1 only after a day the goal was hit, up to 10. A missed day keeps the same goal.
+- **Streak:** breaks only on a day with zero points. Each day ends at 11:59 PM local time.
+- **Weekly and monthly streaks:** placeholder rule (any points logged in that week or month) until the spec decides.
+- **5 PM reminder:** only when you're still under today's goal.
 
-## Notes
+## Run it on your iPhone from Windows
 
-- This code has not been compiled. It was written without Xcode, so expect to fix a few small errors. Xcode will point to each one.
-- How reminders work: iOS can't check your progress at the moment a notification fires, so the app schedules a 5 PM nudge for each of the next 7 days and removes today's once the goal is met. If someone doesn't open the app for over a week, the reminders run out.
-- Weekly and monthly streaks use a placeholder rule (any points logged in that week or month) until the open question in the spec is settled. The rule is in `KarmaEngine.periodStreak`.
+1. Install [Node.js](https://nodejs.org) (the LTS version).
+2. In this folder, run `npm install`.
+3. **Quick test:** install the **Expo Go** app on your iPhone, run `npx expo start`, and scan the QR code with your iPhone camera. Your phone and PC need to be on the same Wi-Fi.
+4. **Real build:** with a paid Apple Developer account, use Expo's cloud build service (EAS):
+   - `npx eas-cli@latest login`
+   - `npx eas-cli@latest build:configure`
+   - `npx eas-cli@latest build --platform ios --profile production --auto-submit`
+
+   This builds on Expo's Mac servers and uploads to TestFlight, where you can install it on your iPhone. Expo commands change between versions, so check https://docs.expo.dev/build/setup/ before running these.
+
+## Checks
+
+- `npx tsc --noEmit` (typecheck)
+- `npx expo lint` (lint)
+- The iOS Simulator is Mac only. On Windows, test with Expo Go or an EAS build on your iPhone.
 
 ## Not built yet
 
 - First-launch onboarding screens
 - Home Screen widget
 - Custom koala artwork (the current koala is a simple drawn placeholder)
+- App icon and splash screen
 - App Store listing and the $4.99 price (set in App Store Connect, no code needed)
