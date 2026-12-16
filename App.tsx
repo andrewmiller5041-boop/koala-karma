@@ -49,7 +49,11 @@ export default function App() {
         const today = dayKey(new Date());
         await saveStartDate(today);
         setStartKey(today);
-        await requestPermission();
+        try {
+          await requestPermission();
+        } catch {
+          // Reminders are optional; the app still works without them.
+        }
       }
       setLoaded(true);
     })();
