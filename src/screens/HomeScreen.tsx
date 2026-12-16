@@ -47,7 +47,7 @@ export default function HomeScreen({ todayPoints, goal, streaks, onLog, onHistor
       <View style={{ flex: 1 }} />
 
       <Pressable style={styles.logButton} onPress={onLog} accessibilityRole="button">
-        <Text style={styles.logText}>+ Log kindness</Text>
+        <Text style={styles.logText}>+ Log karma</Text>
       </Pressable>
     </View>
   );

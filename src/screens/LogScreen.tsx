@@ -12,7 +12,7 @@ export default function LogScreen({ onLog, onClose }: { onLog: (a: KarmaAction) 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Log kindness</Text>
+        <Text style={styles.title}>Log karma</Text>
         <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button">
           <Text style={styles.close}>Close</Text>
         </Pressable>

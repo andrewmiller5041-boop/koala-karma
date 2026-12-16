@@ -1,6 +1,6 @@
 # Koala Karma
 
-A simple iPhone app that rewards everyday kindness. Log a kind, healthy or charitable act and your koala gets happier and the glow behind it brightens. Built with Expo (React Native + TypeScript), so it can be developed and built from Windows without a Mac.
+A simple iPhone app that rewards everyday kindness. Log an act of kindness, health or charity and your koala gets happier and the glow behind it brightens. Built with Expo (React Native + TypeScript), so it can be developed and built from Windows without a Mac.
 
 The original SwiftUI version is saved on the `swift-version` branch.
 
@@ -14,7 +14,7 @@ The original SwiftUI version is saved on the `swift-version` branch.
 | `src/notifications.ts` | 5 PM goal nudge and 11 AM kindness idea (local notifications) |
 | `src/storage.ts` | Saves everything on the phone |
 | `src/components/Koala.tsx` | The koala and the glow that brightens with progress |
-| `src/screens/` | Home, Log kindness, History and Settings screens |
+| `src/screens/` | Home, Log karma, History and Settings screens |
 
 ## Rules (from the spec)
 
