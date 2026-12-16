@@ -1,0 +1,43 @@
+# Koala Karma
+
+@AGENTS.md
+
+## What this is
+
+Koala Karma is an iPhone app (Expo / React Native, TypeScript) that rewards everyday kindness. Users log acts of Kindness, Health or Charity, earn karma points toward goals, build streaks and badges, and a koala avatar gets happier, reacts to each log and celebrates. The owner develops on Windows, so iOS builds go through Expo's cloud build service (EAS), never local Xcode. The original SwiftUI version is kept on the `swift-version` branch.
+
+## Commands
+
+- `npm install`, then `npx expo start` and scan the QR code with Expo Go on an iPhone
+- `npx tsc --noEmit` (typecheck) and `npx expo lint` (lint): run both before calling any task done
+- `npx expo export --platform web` builds the web preview used for quick visual checks
+
+## Where things live
+
+- `App.tsx`: loads saved data, computes goals and streaks, handles logging, undo, badges, celebrations, trial and screen switching (simple state navigation, not Expo Router)
+- `src/actions.ts`: the 36 built-in actions, categories, icons and colors
+- `src/engine.ts`: day keys (local "YYYY-MM-DD"), streak, weekly goal, badge, trial and daily-idea rules
+- `src/storage.ts`: AsyncStorage keys and Settings defaults (on-device only)
+- `src/notifications.ts`: local reminders, rebuilt for the next 7 days on every change
+- `src/purchases.ts`: PLACEHOLDER for the $4.99 unlock, not connected to the App Store yet
+- `src/outfits.ts`, `src/reactions.ts`, `src/components/` (Koala, Celebration, BadgeMedal, Chips), `src/screens/`
+- `docs/privacy.html`: privacy policy (the public copy lives in the `koala-karma-site` repo, served with GitHub Pages)
+
+## Product rules (decided)
+
+- Daily goal: chosen by the user, 3 to 10 points (default 5). Celebration plays once when today's points cross it.
+- Weekly goal: 25 points per calendar week, Sunday to Saturday, counted in points.
+- Points: most actions 1; paying for someone's coffee or meal 2; donating (any amount), volunteering and giving blood 5. Users can add their own actions worth 1, 2 or 5.
+- Streak: breaks only on a day with zero points. Days end at 11:59 PM local time.
+- Badges: 7 days, then every 30 days (30, 60, 90...). Each is earned once and kept. Month badges add 10 bonus points and a bigger celebration. Badges unlock outfits: bow (7), sunglasses (30), beanie (60), crown (90), flower (120).
+- Reminders: goal nudge at a user-chosen hour (3 to 8 PM), only if under the goal; daily idea at 8 AM to noon. Tone is always cheerful, never guilt.
+- Pricing: free download, 7-day free trial from first launch, then a one-time $4.99 non-consumable unlock. No subscription.
+- Style: no em dashes in any user-facing text or docs.
+
+## Open items
+
+- Decide what happens after the trial: full lock (current) or keep basic logging free. Apple guideline 3.1.1 trial rules may favor keeping some features free.
+- Connect `src/purchases.ts` to a real in-app purchase library (for example RevenueCat) and test in a development build.
+- Weekly and monthly streak counts on Home use a placeholder rule (any points that week or month).
+- Support email is still blank in the privacy policy and the public site.
+- Not built yet: Home Screen widget, professional koala artwork.
