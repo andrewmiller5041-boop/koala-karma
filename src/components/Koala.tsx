@@ -48,17 +48,21 @@ export default function Koala({
   }, [celebrate, jump, wiggle]);
   const rotate = wiggle.interpolate({ inputRange: [-1, 1], outputRange: ['-8deg', '8deg'] });
 
-  const fur = '#9EA6B3';
-  const furDark = '#8A93A1';
-  const face = '#C7CCD6';
-  const innerEar = '#F5CCD6';
-  const fluff = '#E4E7EC';
-  const dark = '#33333D';
+  const fur = '#AEB4BE';
+  const furDark = '#959CA8';
+  const face = '#C3C8D0';
+  const innerEar = '#F6F7F9';
+  const fluff = '#E9ECF0';
+  const cheek = '#F5C6CF';
+  const pad = '#F2C9A8';
+  const leaf = '#78C043';
+  const leafDark = '#5AA22E';
+  const dark = '#2E3442';
 
   // Mouth: flat when calm, a big smile at the goal.
   const mouthWidth = 30 + 16 * p;
   const mouthDip = 4 + 20 * p;
-  const mouth = `M ${150 - mouthWidth / 2} 196 Q 150 ${196 + mouthDip} ${150 + mouthWidth / 2} 196`;
+  const mouth = `M ${150 - mouthWidth / 2} 206 Q 150 ${206 + mouthDip} ${150 + mouthWidth / 2} 206`;
 
   // A hat on top gives way to the party hat while celebrating.
   const showTopOutfit = !celebrate;
@@ -75,7 +79,7 @@ export default function Koala({
 
   return (
     <Animated.View style={{ transform: [{ translateY: jump }, { rotate }, { scale }] }} accessible accessibilityLabel={label}>
-      <Svg width={size} height={size} viewBox="0 0 300 300">
+      <Svg width={size} height={size} viewBox="-20 -10 340 340">
         <Defs>
           <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
             <Stop offset="0" stopColor="#FFD54A" stopOpacity={0.15 + 0.75 * p} />
@@ -84,56 +88,107 @@ export default function Koala({
         </Defs>
 
         {/* Glow behind the koala: brighter and bigger as progress grows */}
-        {glow && <Circle cx={150} cy={150} r={110 + 40 * p} fill="url(#glow)" />}
+        {glow && <Circle cx={150} cy={170} r={120 + 40 * p} fill="url(#glow)" />}
 
-        {/* Body, tummy and paws */}
-        <Ellipse cx={150} cy={268} rx={74} ry={46} fill={fur} />
-        <Ellipse cx={150} cy={276} rx={42} ry={28} fill={fluff} />
-        <Circle cx={100} cy={256} r={17} fill={furDark} />
-        <Circle cx={200} cy={256} r={17} fill={furDark} />
+        {/* Sitting body and fluffy tummy */}
+        <Ellipse cx={150} cy={262} rx={80} ry={62} fill={fur} />
+        <Ellipse cx={150} cy={272} rx={52} ry={44} fill={fluff} />
 
-        {/* Fluffy ears */}
-        <Circle cx={72} cy={95} r={42} fill={fur} />
-        <Circle cx={72} cy={95} r={26} fill={innerEar} />
-        <Circle cx={56} cy={84} r={9} fill={fluff} />
-        <Circle cx={228} cy={95} r={42} fill={fur} />
-        <Circle cx={228} cy={95} r={26} fill={innerEar} />
-        <Circle cx={244} cy={84} r={9} fill={fluff} />
+        {/* Feet with paw pads */}
+        {[108, 192].map((x) => (
+          <G key={x}>
+            <Ellipse cx={x} cy={310} rx={28} ry={20} fill={fur} />
+            <Ellipse cx={x} cy={314} rx={17} ry={12} fill={pad} />
+            {[-10, 0, 10].map((dx) => (
+              <Circle key={dx} cx={x + dx} cy={298} r={4.5} fill={pad} />
+            ))}
+          </G>
+        ))}
 
-        {/* Head and face */}
-        <Ellipse cx={150} cy={150} rx={85} ry={80} fill={fur} />
-        <Ellipse cx={150} cy={168} rx={60} ry={50} fill={face} />
+        {/* Eucalyptus sprig held across the tummy */}
+        <Path d="M 96 300 Q 150 262 214 214" stroke="#8B6B4A" strokeWidth={5} strokeLinecap="round" fill="none" />
+        {[
+          { x: 124, y: 268, r: -60 },
+          { x: 140, y: 286, r: 20 },
+          { x: 160, y: 244, r: -70 },
+          { x: 178, y: 260, r: 15 },
+          { x: 198, y: 222, r: -75 },
+          { x: 214, y: 236, r: 10 },
+        ].map((l, i) => (
+          <Ellipse
+            key={i}
+            cx={l.x}
+            cy={l.y}
+            rx={16}
+            ry={7}
+            fill={i % 2 ? leafDark : leaf}
+            transform={`rotate(${l.r} ${l.x} ${l.y})`}
+          />
+        ))}
 
-        {/* Eyes: closed and sleepy at zero points, open once kindness starts */}
+        {/* Arms reaching in, paws gripping the sprig */}
+        <Ellipse cx={106} cy={258} rx={13} ry={24} fill={furDark} transform="rotate(-50 106 258)" />
+        <Ellipse cx={196} cy={232} rx={13} ry={24} fill={furDark} transform="rotate(55 196 232)" />
+        <Circle cx={124} cy={275} r={13} fill={furDark} />
+        <Circle cx={180} cy={240} r={13} fill={furDark} />
+
+        {/* Fluffy ears with tufted edges and soft white insides */}
+        {[72, 228].map((cx) => {
+          const side = cx < 150 ? -1 : 1;
+          return (
+            <G key={cx}>
+              <Circle cx={cx} cy={95} r={44} fill={fur} />
+              {[-150, -120, -90, -60, -30, 0, 30, 60].map((deg) => {
+                const rad = ((side < 0 ? 180 - deg : deg) * Math.PI) / 180;
+                return <Circle key={deg} cx={cx + 42 * Math.cos(rad)} cy={95 + 42 * Math.sin(rad)} r={11} fill={fur} />;
+              })}
+              <Circle cx={cx + side * 4} cy={98} r={26} fill={innerEar} />
+              {[-30, 10, 50].map((deg) => {
+                const rad = ((side < 0 ? 180 - deg : deg) * Math.PI) / 180;
+                return (
+                  <Circle key={deg} cx={cx + side * 4 + 24 * Math.cos(rad)} cy={98 + 24 * Math.sin(rad)} r={8} fill={innerEar} />
+                );
+              })}
+            </G>
+          );
+        })}
+
+        {/* Head with a lighter muzzle */}
+        <Ellipse cx={150} cy={150} rx={86} ry={78} fill={fur} />
+        <Ellipse cx={150} cy={176} rx={58} ry={44} fill={face} />
+
+        {/* Eyes: closed and sleepy at zero points, big and shiny once kindness starts */}
         {p === 0 && !celebrate ? (
           <>
-            <Rect x={115} y={136} width={16} height={4} rx={2} fill={dark} />
-            <Rect x={169} y={136} width={16} height={4} rx={2} fill={dark} />
+            <Path d="M 108 142 Q 120 150 132 142" stroke={dark} strokeWidth={4} strokeLinecap="round" fill="none" />
+            <Path d="M 168 142 Q 180 150 192 142" stroke={dark} strokeWidth={4} strokeLinecap="round" fill="none" />
           </>
         ) : (
           <>
-            <Circle cx={123} cy={138} r={7} fill={dark} />
-            <Circle cx={126} cy={135} r={2.2} fill="#FFFFFF" />
-            <Circle cx={177} cy={138} r={7} fill={dark} />
-            <Circle cx={180} cy={135} r={2.2} fill="#FFFFFF" />
+            <Circle cx={120} cy={140} r={10} fill={dark} />
+            <Circle cx={124} cy={135} r={3.6} fill="#FFFFFF" />
+            <Circle cx={116} cy={144} r={1.8} fill="#FFFFFF" />
+            <Circle cx={180} cy={140} r={10} fill={dark} />
+            <Circle cx={184} cy={135} r={3.6} fill="#FFFFFF" />
+            <Circle cx={176} cy={144} r={1.8} fill="#FFFFFF" />
           </>
         )}
 
         {/* Blushing cheeks appear halfway to the goal */}
         {(p >= 0.5 || celebrate) && (
           <>
-            <Circle cx={104} cy={178} r={9} fill={innerEar} />
-            <Circle cx={196} cy={178} r={9} fill={innerEar} />
+            <Ellipse cx={100} cy={172} rx={12} ry={8} fill={cheek} />
+            <Ellipse cx={200} cy={172} rx={12} ry={8} fill={cheek} />
           </>
         )}
 
-        {/* Nose */}
-        <Ellipse cx={150} cy={164} rx={20} ry={24} fill={dark} />
-        <Ellipse cx={143} cy={154} rx={5} ry={7} fill="#55555F" />
+        {/* Big, soft nose */}
+        <Path d="M 150 148 C 178 148 182 170 172 186 C 164 198 136 198 128 186 C 118 170 122 148 150 148 Z" fill={dark} />
+        <Ellipse cx={140} cy={160} rx={7} ry={5} fill="#4A5163" />
 
         {/* Mouth: an open, happy grin while celebrating */}
         {celebrate ? (
-          <Path d="M 128 194 Q 150 232 172 194 Z" fill={dark} />
+          <Path d="M 132 204 Q 150 234 168 204 Z" fill={dark} />
         ) : (
           <Path d={mouth} stroke={dark} strokeWidth={4} strokeLinecap="round" fill="none" />
         )}
