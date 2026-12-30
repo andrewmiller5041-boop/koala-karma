@@ -20,7 +20,7 @@ Actions fall into three categories: Kindness, Health and Charity. Users log them
 | Kindness | Pay someone a compliment | 1 |
 | Kindness | Hold a door for someone | 1 |
 | Kindness | Smile at someone | 1 |
-| Kindness | Be nice in emails and messages | 1 |
+| Kindness | Send a kind message | 1 |
 | Kindness | Do a chore without being asked | 1 |
 | Kindness | Give a loved one a hug | 1 |
 | Kindness | Call or text someone to check in | 1 |

@@ -31,7 +31,7 @@ export const ACTIONS: KarmaAction[] = [
   { id: 'compliment', title: 'Pay someone a compliment', category: 'Kindness', points: 1, icon: 'message-text' },
   { id: 'hold-door', title: 'Hold a door for someone', category: 'Kindness', points: 1, icon: 'door-open' },
   { id: 'smile', title: 'Smile at someone', category: 'Kindness', points: 1, icon: 'emoticon-happy' },
-  { id: 'nice-messages', title: 'Be nice in emails and messages', category: 'Kindness', points: 1, icon: 'email-heart-outline' },
+  { id: 'nice-messages', title: 'Send a kind message', category: 'Kindness', points: 1, icon: 'email-heart-outline' },
   { id: 'chore', title: 'Do a chore without being asked', category: 'Kindness', points: 1, icon: 'broom' },
   { id: 'hug', title: 'Give a loved one a hug', category: 'Kindness', points: 1, icon: 'account-heart' },
   { id: 'check-in', title: 'Call or text someone to check in', category: 'Kindness', points: 1, icon: 'phone' },
