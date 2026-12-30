@@ -42,7 +42,10 @@ the old spelling, so do not "fix" them:
   `assets/favicon.png` from the koala geometry in `src/components/Koala.tsx`. The icon
   used to be drawn by hand and fell out of step with the app's art. Re-run it with
   `python scripts/make-icons.py` whenever Koala.tsx changes
-- `docs/privacy.html`: privacy policy (the public copy lives in the `koala-karma-site` repo, served with GitHub Pages)
+- `docs/privacy.html`: privacy policy. The public copy lives in the `koala-karma-site`
+  repo, now actually served by GitHub Pages at
+  https://andrewmiller5041-boop.github.io/koala-karma-site/ . Pages was never switched
+  on before 2026-12-30, so earlier claims that the policy was live were wrong
 
 ## Product rules (decided)
 
@@ -94,6 +97,8 @@ build runs anywhere, but four things stand between that and a real Android relea
   `com.karmakoala.app` and creating the app record. App Store names are unique and
   first-come, and nothing else is reserved until this is done.
 - Create the non-consumable `com.karmakoala.app.unlock` in App Store Connect, then test a sandbox purchase and a restore in a development build. The code is written; only the store side and on-device testing are left.
-- Support email is koalakarmasupport@gmail.com, filled into `docs/privacy.html`, reachable in the app from Settings, Contact support, and now live in the `koala-karma-site` repo too. That repo also has a `support.html` page, which is what App Store Connect's Support URL field wants, since Apple will not take a mailto link. Both still need pushing and the GitHub Pages URLs entering in App Store Connect.
+- Support email is koalakarmasupport@gmail.com, filled into `docs/privacy.html`, reachable in the app from Settings, Contact support, and now live in the `koala-karma-site` repo too. That repo also has a `support.html` page, which is what App Store Connect's Support URL field wants, since Apple will not take a mailto link. Both are pushed and live. App Store Connect still needs the URLs:
+  Privacy Policy https://andrewmiller5041-boop.github.io/koala-karma-site/privacy.html
+  and Support https://andrewmiller5041-boop.github.io/koala-karma-site/support.html
 - `APP_LINK` in `src/share.ts` is empty. The App Store link only exists once the app is in App Store Connect; until then the share goes out as a message with no link.
 - Not built yet: Home Screen widget, professional koala artwork.
