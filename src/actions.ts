@@ -44,7 +44,7 @@ export const ACTIONS: KarmaAction[] = [
   // Health (1 point each)
   { id: 'water', title: 'Drink a glass of water', category: 'Health', points: 1, icon: 'cup-water' },
   { id: 'walk', title: 'Go for a walk', category: 'Health', points: 1, icon: 'walk' },
-  { id: 'move', title: 'Move your body in a way that works for you', category: 'Health', points: 1, icon: 'run' },
+  { id: 'move', title: 'Exercise, stretch or do yoga', category: 'Health', points: 1, icon: 'run' },
   { id: 'fruit-veg', title: 'Eat a fruit or vegetable', category: 'Health', points: 1, icon: 'food-apple' },
   { id: 'cook', title: 'Cook a meal at home', category: 'Health', points: 1, icon: 'chef-hat' },
   { id: 'outside', title: 'Spend time outside', category: 'Health', points: 1, icon: 'tree' },
@@ -53,7 +53,8 @@ export const ACTIONS: KarmaAction[] = [
   { id: 'play-pet', title: 'Play with your pet', category: 'Health', points: 1, icon: 'paw' },
   { id: 'screen-break', title: 'Take a break from screens', category: 'Health', points: 1, icon: 'cellphone-off' },
   { id: 'bedtime', title: 'Go to bed on time', category: 'Health', points: 1, icon: 'bed' },
-  { id: 'hobby', title: 'Spend time on a hobby you enjoy', category: 'Health', points: 1, icon: 'palette' },
+  { id: 'hobby', title: 'Spend time on a hobby', category: 'Health', points: 1, icon: 'palette' },
+  { id: 'learn', title: 'Learn something new today', category: 'Health', points: 1, icon: 'book-open-page-variant' },
 
   // Charity
   { id: 'donate-money', title: 'Donate to charity (any amount)', category: 'Charity', points: 5, icon: 'hand-coin' },
@@ -62,10 +63,10 @@ export const ACTIONS: KarmaAction[] = [
   { id: 'vol-school', title: 'Volunteer at a school', category: 'Charity', points: 5, icon: 'school' },
   { id: 'vol-homeless', title: 'Volunteer at a homeless shelter', category: 'Charity', points: 5, icon: 'home-heart' },
   { id: 'vol-hospital', title: 'Volunteer at a hospital or care home', category: 'Charity', points: 5, icon: 'hospital-building' },
-  { id: 'vol-womens', title: "Volunteer at a women's shelter", category: 'Charity', points: 5, icon: 'shield-home' },
-  { id: 'blood', title: 'Give blood', category: 'Charity', points: 5, icon: 'heart-pulse' },
+  { id: 'vol-womens', title: "Volunteer at a women's or children's shelter", category: 'Charity', points: 5, icon: 'shield-home' },
+  { id: 'blood', title: 'Donate blood or plasma', category: 'Charity', points: 5, icon: 'heart-pulse' },
   { id: 'pay-meal', title: "Pay for someone else's coffee or meal", category: 'Charity', points: 2, icon: 'coffee' },
-  { id: 'neighbor', title: 'Help a neighbor with an errand', category: 'Charity', points: 1, icon: 'basket' },
+  { id: 'neighbor', title: 'Help a neighbor with a chore or errand', category: 'Charity', points: 1, icon: 'basket' },
   { id: 'litter', title: 'Pick up litter in your community', category: 'Charity', points: 1, icon: 'trash-can' },
   { id: 'snack', title: 'Give someone in need a snack or water', category: 'Charity', points: 1, icon: 'bottle-soda' },
 ];

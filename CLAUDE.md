@@ -27,7 +27,7 @@ the old spelling, so do not "fix" them:
 ## Where things live
 
 - `App.tsx`: loads saved data, computes goals and streaks, handles logging, undo, badges, celebrations, trial and screen switching (simple state navigation, not Expo Router)
-- `src/actions.ts`: the 36 built-in actions, categories, icons and colors
+- `src/actions.ts`: the 37 built-in actions, categories, icons and colors
 - `src/engine.ts`: day keys (local "YYYY-MM-DD"), streak, weekly goal, badge, trial and daily-idea rules
 - `src/engine.test.ts`: tests for those rules. Node runs TypeScript directly, so there is no test framework or transform to maintain. Tests import `./engine.ts` with the extension because that is what Node resolves, which is why tsconfig sets `allowImportingTsExtensions`
 - `src/storage.ts`: AsyncStorage keys and Settings defaults (on-device only)

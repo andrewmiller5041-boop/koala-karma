@@ -9,7 +9,7 @@ The original SwiftUI version is saved on the `swift-version` branch.
 | Path | What it does |
 | --- | --- |
 | `App.tsx` | Loads saved data, works out today's goal and streaks, switches screens |
-| `src/actions.ts` | The 3 categories and all 36 actions with point values |
+| `src/actions.ts` | The 3 categories and all 37 actions with point values |
 | `src/engine.ts` | Streak, weekly goal, badge and trial rules |
 | `src/notifications.ts` | 5 PM goal nudge and 11 AM kindness idea (local notifications) |
 | `src/storage.ts` | Saves everything on the phone |

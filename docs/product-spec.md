@@ -13,7 +13,7 @@ Karma Koala is a simple iPhone app that rewards everyday kindness, to others and
 
 ## Karma actions
 
-Actions fall into three categories: Kindness, Health and Charity. Users log them from the Log karma button. Most are worth 1 point, paying for someone's meal is worth 2, and donating, volunteering or giving blood is worth 5. Sharing the app with a friend is worth 10 and is earned from the Home card or the Settings row rather than the action list. Wording stays general so anyone can take part, whatever their household, budget or ability. Users log an action with one tap from the list.
+Actions fall into three categories: Kindness, Health and Charity. Users log them from the Log karma button. Most are worth 1 point, paying for someone's meal is worth 2, and donating, volunteering or donating blood is worth 5. Sharing the app with a friend is worth 10 and is earned from the Home card or the Settings row rather than the action list. Wording stays general so anyone can take part, whatever their household, budget or ability. Users log an action with one tap from the list.
 
 | Category | Action | Points |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Actions fall into three categories: Kindness, Health and Charity. Users log them
 | Kindness | Really listen to someone | 1 |
 | Health | Drink a glass of water | 1 |
 | Health | Go for a walk | 1 |
-| Health | Move your body in a way that works for you | 1 |
+| Health | Exercise, stretch or do yoga | 1 |
 | Health | Eat a fruit or vegetable | 1 |
 | Health | Cook a meal at home | 1 |
 | Health | Spend time outside | 1 |
@@ -40,14 +40,15 @@ Actions fall into three categories: Kindness, Health and Charity. Users log them
 | Health | Play with your pet | 1 |
 | Health | Take a break from screens | 1 |
 | Health | Go to bed on time | 1 |
-| Health | Spend time on a hobby you enjoy | 1 |
+| Health | Spend time on a hobby | 1 |
+| Health | Learn something new today | 1 |
 | Charity | Donate to charity (any amount) | 5 |
 | Charity | Donate clothes, food or household items | 5 |
 | Charity | Volunteer at a soup kitchen or food bank | 5 |
 | Charity | Volunteer at a school | 5 |
 | Charity | Volunteer at a homeless shelter | 5 |
 | Charity | Volunteer at a hospital or care home | 5 |
-| Charity | Volunteer at a women's shelter | 5 |
+| Charity | Volunteer at a women's or children's shelter | 5 |
 | Charity | Give blood | 5 |
 | Charity | Pay for someone else's coffee or meal | 2 |
 | Charity | Help a neighbor with an errand | 1 |

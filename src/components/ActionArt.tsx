@@ -102,14 +102,16 @@ const SCENES: Record<string, ((p: U) => ReactNode) | undefined> = {
     </>
   ),
 
-  // A door standing open with light coming through.
+  // A door held open, with light spilling out of the gap.
   'hold-door': ({ u }) => (
     <>
-      <Shadow rx={28} />
-      <Rect x={22} y={14} width={56} height={64} rx={4} fill={u('wood')} />
-      <Rect x={28} y={20} width={44} height={54} rx={2} fill={u('gold')} opacity={0.55} />
-      <Path d="M 28 20 L 52 25 L 52 69 L 28 74 Z" fill="#BE9468" />
-      <Circle cx={47} cy={47} r={3} fill="#7E5E42" />
+      <Path d="M 46 76 L 80 76 L 88 87 L 38 87 Z" fill="#F0CE8E" opacity={0.5} />
+      <Rect x={42} y={10} width={40} height={68} rx={3} fill="#8A6744" />
+      <Rect x={46} y={14} width={32} height={60} fill={u('gold')} />
+      <Shadow cx={30} rx={16} cy={78} />
+      <Path d="M 46 14 L 16 24 L 16 70 L 46 74 Z" fill={u('wood')} />
+      <Path d="M 22 29 L 22 65" stroke="#8A6744" strokeWidth={2} opacity={0.4} />
+      <Circle cx={25} cy={47} r={3.5} fill="#EFE2C8" />
     </>
   ),
 
@@ -313,14 +315,18 @@ const SCENES: Record<string, ((p: U) => ReactNode) | undefined> = {
     </>
   ),
 
-  // Someone sitting quietly, breathing.
-  breathe: () => (
+  // A lit candle. A figure reads as a dark blob at this size, so the calm is
+  // carried by an object with a silhouette of its own.
+  breathe: ({ u }) => (
     <>
-      <Circle cx={50} cy={52} r={36} stroke="#A6BE96" strokeWidth={2} fill="none" opacity={0.5} />
-      <Circle cx={50} cy={52} r={27} stroke="#A6BE96" strokeWidth={2} fill="none" opacity={0.75} />
-      <Shadow rx={20} cy={77} />
-      <Circle cx={50} cy={38} r={9} fill={FIG} />
-      <Path d="M 34 74 Q 34 50 50 50 Q 66 50 66 74 Z" fill={FIG} />
+      <Circle cx={50} cy={30} r={21} fill="#FFF0CE" opacity={0.65} />
+      <Shadow rx={22} cy={84} />
+      <Path d="M 38 44 L 62 44 L 60 80 Q 50 83 40 80 Z" fill={u('light')} />
+      <Ellipse cx={50} cy={44} rx={12} ry={3.5} fill="#E6DED1" />
+      <Path d="M 43 50 Q 41 64 44 78" stroke="#FFFFFF" strokeWidth={2.5} strokeLinecap="round" fill="none" opacity={0.7} />
+      <Path d="M 50 43 L 50 37" stroke="#5A4436" strokeWidth={2} strokeLinecap="round" />
+      <Path d="M 50 13 C 57 24 58 30 54 35 C 52 37.5 48 37.5 46 35 C 42 30 43 24 50 13 Z" fill={u('gold')} />
+      <Path d="M 50 24 C 53 29 53 32 51 34 C 50 35.5 49 35.5 48 34 C 46 32 47 29 50 24 Z" fill="#FFF3D2" />
     </>
   ),
 
@@ -390,6 +396,23 @@ const SCENES: Record<string, ((p: U) => ReactNode) | undefined> = {
       <Path d="M 22 56 L 82 56 Q 86 56 86 60 L 86 72 L 22 72 Z" fill={u('cool')} />
       <Path d="M 36 50 L 56 50 Q 60 50 60 54 L 60 57 L 32 57 L 32 54 Q 32 50 36 50 Z" fill="#F4F0E8" />
       <Path d="M 22 62 L 86 62" stroke="#FFFFFF" strokeWidth={2} opacity={0.3} />
+    </>
+  ),
+
+  // An open book, for learning something new.
+  learn: ({ u }) => (
+    <>
+      <Shadow rx={32} cy={84} />
+      <Path d="M 15 69 Q 33 65 50 75 Q 67 65 85 69 L 85 74 Q 67 70 50 80 Q 33 70 15 74 Z" fill={u('wood')} />
+      <Path d="M 50 34 Q 33 25 15 29 L 15 69 Q 33 65 50 75 Z" fill={u('light')} />
+      <Path d="M 50 34 Q 67 25 85 29 L 85 69 Q 67 65 50 75 Z" fill="#EFEAE1" />
+      <Path d="M 50 34 L 50 75" stroke="#BFB5A7" strokeWidth={2.5} strokeLinecap="round" />
+      <Path d="M 23 41 L 43 44" stroke="#C6BCAE" strokeWidth={2.5} strokeLinecap="round" />
+      <Path d="M 23 49 L 43 52" stroke="#C6BCAE" strokeWidth={2.5} strokeLinecap="round" />
+      <Path d="M 23 57 L 37 59" stroke="#C6BCAE" strokeWidth={2.5} strokeLinecap="round" />
+      <Path d="M 57 44 L 77 41" stroke="#C6BCAE" strokeWidth={2.5} strokeLinecap="round" />
+      <Path d="M 57 52 L 77 49" stroke="#C6BCAE" strokeWidth={2.5} strokeLinecap="round" />
+      <Path d="M 63 59 L 77 57" stroke="#C6BCAE" strokeWidth={2.5} strokeLinecap="round" />
     </>
   ),
 
