@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { CATEGORY_STYLE, SHARE_ACTION, type KarmaAction } from '../actions';
+import { CATEGORY_ACCENT, SHARE_ACTION, type KarmaAction } from '../actions';
 import Chips, { hourLabel } from '../components/Chips';
 import { DAILY_GOAL_OPTIONS } from '../engine';
 import type { Settings } from '../storage';
@@ -113,7 +113,7 @@ export default function SettingsScreen(props: Props) {
           ) : (
             props.customActions.map((a) => (
               <View key={a.id} style={styles.actionRow}>
-                <View style={[styles.dot, { backgroundColor: CATEGORY_STYLE[a.category].color }]} />
+                <View style={[styles.dot, { backgroundColor: CATEGORY_ACCENT[a.category] }]} />
                 <Text style={styles.actionText}>
                   {a.title} (+{a.points})
                 </Text>

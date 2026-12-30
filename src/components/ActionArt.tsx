@@ -619,13 +619,6 @@ const CATEGORY_SCENE: Record<Category, (p: U) => ReactNode> = {
   ),
 };
 
-/** Muted accent per category, for borders and selected states. */
-export const CATEGORY_ACCENT: Record<Category, string> = {
-  Kindness: '#C4756B',
-  Health: '#6E9460',
-  Charity: '#6B87A3',
-};
-
 /** The same tile treatment for the three category chips in Log karma. */
 export function CategoryArt({ category, size = 44 }: { category: Category; size?: number }) {
   const [from, to] = TILE[category];

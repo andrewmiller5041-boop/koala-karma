@@ -1,8 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import ActionArt, { CATEGORY_ACCENT, CategoryArt } from '../components/ActionArt';
+import ActionArt, { CategoryArt } from '../components/ActionArt';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ACTIONS, CATEGORIES, type Category, type KarmaAction } from '../actions';
+import { ACTIONS, CATEGORIES, CATEGORY_ACCENT, type Category, type KarmaAction } from '../actions';
 import Chips from '../components/Chips';
 import { colors } from '../theme';
 
@@ -149,8 +149,6 @@ const styles = StyleSheet.create({
   actionLabel: { marginTop: 10, fontSize: 14, fontWeight: '700', color: colors.text, textAlign: 'center' },
   points: { marginTop: 4, fontSize: 14, fontWeight: '700' },
   pressed: { transform: [{ translateY: 2 }], borderBottomWidth: 2 },
-
-  badge: { alignItems: 'center', justifyContent: 'center' },
 
   addTile: { justifyContent: 'center', borderStyle: 'dashed', minHeight: 120 },
   addForm: { width: '100%', padding: 16, alignItems: 'stretch' },

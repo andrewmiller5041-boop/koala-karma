@@ -2,7 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import ActionArt from '../components/ActionArt';
 import { useEffect, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { CATEGORY_STYLE, SHARE_ACTION, type KarmaAction } from '../actions';
+import { CATEGORY_ACCENT, SHARE_ACTION, type KarmaAction } from '../actions';
 import Celebration, { type CelebrationInfo } from '../components/Celebration';
 import Koala from '../components/Koala';
 import { colors } from '../theme';
@@ -41,7 +41,7 @@ export default function HomeScreen(props: Props) {
   const { koalaName, limited, todayPoints, goal, weekPoints, weeklyGoal, streaks, idea, lastLog, celebration } = props;
   const progress = Math.min(todayPoints / goal, 1);
   const weekProgress = Math.min(weekPoints / weeklyGoal, 1);
-  const ideaStyle = CATEGORY_STYLE[idea.category];
+  const ideaAccent = CATEGORY_ACCENT[idea.category];
 
   return (
     <View style={styles.container}>
@@ -128,7 +128,7 @@ export default function HomeScreen(props: Props) {
             <Text style={styles.ideaText}>{idea.title}</Text>
             <Pressable
               onPress={props.onLogIdea}
-              style={[styles.ideaButton, { backgroundColor: ideaStyle.color }]}
+              style={[styles.ideaButton, { backgroundColor: ideaAccent }]}
               accessibilityRole="button"
               accessibilityLabel={`I did it: ${idea.title}`}
             >
@@ -307,11 +307,10 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 14,
   },
-  shareIcon: { width: 44, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: CATEGORY_STYLE.Kindness.color },
   shareText: { flex: 1 },
   shareTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   shareBody: { fontSize: 13, color: colors.muted, marginTop: 2 },
-  sharePoints: { fontSize: 18, fontWeight: '800', color: CATEGORY_STYLE.Kindness.color },
+  sharePoints: { fontSize: 18, fontWeight: '800', color: CATEGORY_ACCENT.Kindness },
 
   bottom: { paddingHorizontal: 20, paddingBottom: 16, paddingTop: 8 },
   undoBar: {

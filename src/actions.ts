@@ -7,11 +7,14 @@ export const CATEGORIES: Category[] = ['Kindness', 'Health', 'Charity'];
 
 export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
-/** Tile colour and icon for each category. */
-export const CATEGORY_STYLE: Record<Category, { color: string; icon: IconName }> = {
-  Kindness: { color: '#FF5A7A', icon: 'heart' },
-  Health: { color: '#3CC46B', icon: 'leaf' },
-  Charity: { color: '#1CA7EC', icon: 'hand-heart' },
+/**
+ * Muted accent per category, for borders, point totals and dots. The tiles
+ * themselves are drawn as scenes in src/components/ActionArt.tsx.
+ */
+export const CATEGORY_ACCENT: Record<Category, string> = {
+  Kindness: '#C4756B',
+  Health: '#6E9460',
+  Charity: '#6B87A3',
 };
 
 export type KarmaAction = {
