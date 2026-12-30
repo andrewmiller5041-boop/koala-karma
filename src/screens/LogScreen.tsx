@@ -1,7 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import ActionArt, { CATEGORY_ACCENT, CategoryArt } from '../components/ActionArt';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ACTIONS, CATEGORIES, CATEGORY_STYLE, type Category, type IconName, type KarmaAction } from '../actions';
+import { ACTIONS, CATEGORIES, type Category, type KarmaAction } from '../actions';
 import Chips from '../components/Chips';
 import { colors } from '../theme';
 
@@ -24,7 +25,7 @@ export default function LogScreen({
   const [adding, setAdding] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newPoints, setNewPoints] = useState(1);
-  const { color } = CATEGORY_STYLE[category];
+  const color = CATEGORY_ACCENT[category];
   const actions = [...ACTIONS, ...customActions].filter((a) => a.category === category);
 
   const saveCustom = () => {
@@ -48,16 +49,16 @@ export default function LogScreen({
       <View style={styles.categoryRow}>
         {CATEGORIES.map((c) => {
           const selected = c === category;
-          const style = CATEGORY_STYLE[c];
+          const accent = CATEGORY_ACCENT[c];
           return (
             <Pressable
               key={c}
               onPress={() => setCategory(c)}
-              style={[styles.tile, styles.categoryTile, selected && { borderColor: style.color, backgroundColor: `${style.color}14` }]}
+              style={[styles.tile, styles.categoryTile, selected && { borderColor: accent, backgroundColor: `${accent}14` }]}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
             >
-              <IconBadge icon={style.icon} color={style.color} size={44} />
+              <CategoryArt category={c} size={44} />
               <Text style={styles.categoryLabel}>{c}</Text>
             </Pressable>
           );
@@ -73,7 +74,7 @@ export default function LogScreen({
             accessibilityRole="button"
             accessibilityLabel={`${action.title}, ${action.points} ${action.points === 1 ? 'point' : 'points'}`}
           >
-            <IconBadge icon={action.icon} color={color} size={40} />
+            <ActionArt action={action} size={44} />
             <Text style={styles.actionLabel}>{action.title}</Text>
             <Text style={[styles.points, { color }]}>+{action.points}</Text>
           </Pressable>
@@ -119,15 +120,6 @@ export default function LogScreen({
           </Pressable>
         )}
       </ScrollView>
-    </View>
-  );
-}
-
-/** A coloured rounded tile with a white icon. */
-function IconBadge({ icon, color, size }: { icon: IconName; color: string; size: number }) {
-  return (
-    <View style={[styles.badge, { width: size * 1.3, height: size, backgroundColor: color, borderRadius: size * 0.28 }]}>
-      <MaterialCommunityIcons name={icon} size={size * 0.6} color="#FFFFFF" />
     </View>
   );
 }

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Animated } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, G, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 /**
- * A simple original koala drawn with shapes.
+ * An original koala drawn with shapes, in the same "soft dimensional" style as
+ * the action art: shaded fur, a contact shadow, and a highlight on the nose.
+ *
  * `progress` runs from 0 (no points today) to 1 (goal reached).
  * `celebrate` makes the koala put on a party hat and jump for joy.
  * `outfit` is an outfit id from outfits.ts, or 'none'.
@@ -46,22 +48,20 @@ export default function Koala({
     ]);
     Animated.loop(Animated.parallel([hop, shake]), { iterations: 3 }).start();
   }, [celebrate, jump, wiggle]);
-  const rotate = wiggle.interpolate({ inputRange: [-1, 1], outputRange: ['-8deg', '8deg'] });
+  const rotate = wiggle.interpolate({ inputRange: [-1, 1], outputRange: ['-5deg', '5deg'] });
 
-  const fur = '#AEB4BE';
-  const furDark = '#959CA8';
-  const face = '#C3C8D0';
-  const innerEar = '#F6F7F9';
-  const fluff = '#E9ECF0';
-  const cheek = '#F5C6CF';
-  const pad = '#F2C9A8';
-  const leaf = '#78C043';
-  const leafDark = '#5AA22E';
-  const dark = '#2E3442';
+  const furFlat = '#BFC4CC';
+  const furDark = '#969DA8';
+  const innerEar = '#E9DED8';
+  const cheek = '#D9A79C';
+  const pad = '#DCB9A0';
+  const leaf = '#7E9B6E';
+  const leafDark = '#5F8050';
+  const dark = '#333945';
 
-  // Mouth: flat when calm, a big smile at the goal.
-  const mouthWidth = 30 + 16 * p;
-  const mouthDip = 4 + 20 * p;
+  // Mouth: flat when calm, a warm smile at the goal.
+  const mouthWidth = 28 + 12 * p;
+  const mouthDip = 4 + 14 * p;
   const mouth = `M ${150 - mouthWidth / 2} 206 Q 150 ${206 + mouthDip} ${150 + mouthWidth / 2} 206`;
 
   // A hat on top gives way to the party hat while celebrating.
@@ -81,32 +81,51 @@ export default function Koala({
     <Animated.View style={{ transform: [{ translateY: jump }, { rotate }, { scale }] }} accessible accessibilityLabel={label}>
       <Svg width={size} height={size} viewBox="-20 -10 340 340">
         <Defs>
-          <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor="#FFD54A" stopOpacity={0.15 + 0.75 * p} />
-            <Stop offset="1" stopColor="#FFD54A" stopOpacity={0} />
+          <RadialGradient id="k-glow" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#F2D9A8" stopOpacity={0.1 + 0.4 * p} />
+            <Stop offset="1" stopColor="#F2D9A8" stopOpacity={0} />
           </RadialGradient>
+          <LinearGradient id="k-fur" x1="0.2" y1="0" x2="0.8" y2="1">
+            <Stop offset="0" stopColor="#C9CED5" />
+            <Stop offset="1" stopColor="#99A0AB" />
+          </LinearGradient>
+          <LinearGradient id="k-muzzle" x1="0.3" y1="0" x2="0.7" y2="1">
+            <Stop offset="0" stopColor="#E6E9ED" />
+            <Stop offset="1" stopColor="#C1C7CF" />
+          </LinearGradient>
+          <LinearGradient id="k-nose" x1="0.2" y1="0" x2="0.8" y2="1">
+            <Stop offset="0" stopColor="#525A6A" />
+            <Stop offset="1" stopColor="#2C3240" />
+          </LinearGradient>
+          <LinearGradient id="k-tummy" x1="0.3" y1="0" x2="0.7" y2="1">
+            <Stop offset="0" stopColor="#ECEFF2" />
+            <Stop offset="1" stopColor="#D2D7DD" />
+          </LinearGradient>
         </Defs>
 
-        {/* Glow behind the koala: brighter and bigger as progress grows */}
-        {glow && <Circle cx={150} cy={170} r={120 + 40 * p} fill="url(#glow)" />}
+        {/* Soft warmth behind the koala: brighter and bigger as progress grows */}
+        {glow && <Circle cx={150} cy={170} r={120 + 40 * p} fill="url(#k-glow)" />}
+
+        {/* Contact shadow, so the koala sits on something */}
+        <Ellipse cx={150} cy={322} rx={92} ry={10} fill="#5A4A3F" opacity={0.13} />
 
         {/* Sitting body and fluffy tummy */}
-        <Ellipse cx={150} cy={262} rx={80} ry={62} fill={fur} />
-        <Ellipse cx={150} cy={272} rx={52} ry={44} fill={fluff} />
+        <Ellipse cx={150} cy={262} rx={80} ry={62} fill="url(#k-fur)" />
+        <Ellipse cx={150} cy={272} rx={52} ry={44} fill="url(#k-tummy)" />
 
         {/* Feet with paw pads */}
         {[108, 192].map((x) => (
           <G key={x}>
-            <Ellipse cx={x} cy={310} rx={28} ry={20} fill={fur} />
+            <Ellipse cx={x} cy={310} rx={28} ry={20} fill={furFlat} />
             <Ellipse cx={x} cy={314} rx={17} ry={12} fill={pad} />
             {[-10, 0, 10].map((dx) => (
-              <Circle key={dx} cx={x + dx} cy={298} r={4.5} fill={pad} />
+              <Circle key={dx} cx={x + dx} cy={298} r={4} fill={pad} />
             ))}
           </G>
         ))}
 
         {/* Eucalyptus sprig held across the tummy */}
-        <Path d="M 96 300 Q 150 262 214 214" stroke="#8B6B4A" strokeWidth={5} strokeLinecap="round" fill="none" />
+        <Path d="M 96 300 Q 150 262 214 214" stroke="#8A6A52" strokeWidth={5} strokeLinecap="round" fill="none" />
         {[
           { x: 124, y: 268, r: -60 },
           { x: 140, y: 286, r: 20 },
@@ -132,21 +151,21 @@ export default function Koala({
         <Circle cx={124} cy={275} r={13} fill={furDark} />
         <Circle cx={180} cy={240} r={13} fill={furDark} />
 
-        {/* Fluffy ears with tufted edges and soft white insides */}
+        {/* Fluffy ears with tufted edges and warm insides */}
         {[72, 228].map((cx) => {
           const side = cx < 150 ? -1 : 1;
           return (
             <G key={cx}>
-              <Circle cx={cx} cy={95} r={44} fill={fur} />
+              <Circle cx={cx} cy={95} r={44} fill="url(#k-fur)" />
               {[-150, -120, -90, -60, -30, 0, 30, 60].map((deg) => {
                 const rad = ((side < 0 ? 180 - deg : deg) * Math.PI) / 180;
-                return <Circle key={deg} cx={cx + 42 * Math.cos(rad)} cy={95 + 42 * Math.sin(rad)} r={11} fill={fur} />;
+                return <Circle key={deg} cx={cx + 42 * Math.cos(rad)} cy={95 + 42 * Math.sin(rad)} r={10} fill={furFlat} />;
               })}
               <Circle cx={cx + side * 4} cy={98} r={26} fill={innerEar} />
               {[-30, 10, 50].map((deg) => {
                 const rad = ((side < 0 ? 180 - deg : deg) * Math.PI) / 180;
                 return (
-                  <Circle key={deg} cx={cx + side * 4 + 24 * Math.cos(rad)} cy={98 + 24 * Math.sin(rad)} r={8} fill={innerEar} />
+                  <Circle key={deg} cx={cx + side * 4 + 24 * Math.cos(rad)} cy={98 + 24 * Math.sin(rad)} r={7.5} fill={innerEar} />
                 );
               })}
             </G>
@@ -154,10 +173,10 @@ export default function Koala({
         })}
 
         {/* Head with a lighter muzzle */}
-        <Ellipse cx={150} cy={150} rx={86} ry={78} fill={fur} />
-        <Ellipse cx={150} cy={176} rx={58} ry={44} fill={face} />
+        <Ellipse cx={150} cy={150} rx={86} ry={78} fill="url(#k-fur)" />
+        <Ellipse cx={150} cy={176} rx={58} ry={44} fill="url(#k-muzzle)" />
 
-        {/* Eyes: closed and sleepy at zero points, big and shiny once kindness starts */}
+        {/* Eyes: closed and sleepy at zero points, open once kindness starts */}
         {p === 0 && !celebrate ? (
           <>
             <Path d="M 108 142 Q 120 150 132 142" stroke={dark} strokeWidth={4} strokeLinecap="round" fill="none" />
@@ -166,29 +185,27 @@ export default function Koala({
         ) : (
           <>
             <Circle cx={120} cy={140} r={10} fill={dark} />
-            <Circle cx={124} cy={135} r={3.6} fill="#FFFFFF" />
-            <Circle cx={116} cy={144} r={1.8} fill="#FFFFFF" />
+            <Circle cx={123.5} cy={136} r={3.4} fill="#FFFFFF" opacity={0.9} />
             <Circle cx={180} cy={140} r={10} fill={dark} />
-            <Circle cx={184} cy={135} r={3.6} fill="#FFFFFF" />
-            <Circle cx={176} cy={144} r={1.8} fill="#FFFFFF" />
+            <Circle cx={183.5} cy={136} r={3.4} fill="#FFFFFF" opacity={0.9} />
           </>
         )}
 
-        {/* Blushing cheeks appear halfway to the goal */}
+        {/* A hint of warmth in the cheeks halfway to the goal */}
         {(p >= 0.5 || celebrate) && (
           <>
-            <Ellipse cx={100} cy={172} rx={12} ry={8} fill={cheek} />
-            <Ellipse cx={200} cy={172} rx={12} ry={8} fill={cheek} />
+            <Ellipse cx={102} cy={172} rx={13} ry={8} fill={cheek} opacity={0.4} />
+            <Ellipse cx={198} cy={172} rx={13} ry={8} fill={cheek} opacity={0.4} />
           </>
         )}
 
-        {/* Big, soft nose */}
-        <Path d="M 150 148 C 178 148 182 170 172 186 C 164 198 136 198 128 186 C 118 170 122 148 150 148 Z" fill={dark} />
-        <Ellipse cx={140} cy={160} rx={7} ry={5} fill="#4A5163" />
+        {/* Big, soft nose with a highlight */}
+        <Path d="M 150 148 C 178 148 182 170 172 186 C 164 198 136 198 128 186 C 118 170 122 148 150 148 Z" fill="url(#k-nose)" />
+        <Ellipse cx={138} cy={162} rx={8} ry={5} fill="#FFFFFF" opacity={0.22} />
 
         {/* Mouth: an open, happy grin while celebrating */}
         {celebrate ? (
-          <Path d="M 132 204 Q 150 234 168 204 Z" fill={dark} />
+          <Path d="M 132 204 Q 150 232 168 204 Z" fill={dark} />
         ) : (
           <Path d={mouth} stroke={dark} strokeWidth={4} strokeLinecap="round" fill="none" />
         )}
@@ -205,9 +222,9 @@ export default function Koala({
         )}
         {outfit === 'bow' && (
           <G>
-            <Polygon points="222,62 196,48 200,80" fill="#FF5A7A" />
-            <Polygon points="222,62 248,48 244,80" fill="#FF5A7A" />
-            <Circle cx={222} cy={63} r={8} fill="#E0405F" />
+            <Polygon points="222,62 196,48 200,80" fill="#C4756B" />
+            <Polygon points="222,62 248,48 244,80" fill="#C4756B" />
+            <Circle cx={222} cy={63} r={8} fill="#A85B52" />
           </G>
         )}
         {outfit === 'flower' && (
@@ -218,33 +235,33 @@ export default function Koala({
                 cx={78 + 13 * Math.cos((deg * Math.PI) / 180)}
                 cy={62 + 13 * Math.sin((deg * Math.PI) / 180)}
                 r={10}
-                fill="#FFFFFF"
+                fill="#F7F3EC"
               />
             ))}
-            <Circle cx={78} cy={62} r={8} fill="#FFC800" />
+            <Circle cx={78} cy={62} r={8} fill="#E0B45E" />
           </G>
         )}
         {showTopOutfit && outfit === 'beanie' && (
           <G>
-            <Path d="M 82 112 Q 150 8 218 112 Z" fill="#1CA7EC" />
-            <Rect x={78} y={100} width={144} height={20} rx={10} fill="#1590CC" />
-            <Circle cx={150} cy={44} r={14} fill="#FFFFFF" />
+            <Path d="M 82 112 Q 150 8 218 112 Z" fill="#6B87A3" />
+            <Rect x={78} y={100} width={144} height={20} rx={10} fill="#56708A" />
+            <Circle cx={150} cy={44} r={14} fill="#F4F0E8" />
           </G>
         )}
         {showTopOutfit && outfit === 'crown' && (
           <G>
-            <Polygon points="108,92 108,52 128,72 150,44 172,72 192,52 192,92" fill="#FFC800" />
-            <Rect x={108} y={84} width={84} height={10} rx={3} fill="#E0A800" />
-            <Circle cx={150} cy={70} r={5} fill="#FF5A7A" />
+            <Polygon points="108,92 108,52 128,72 150,44 172,72 192,52 192,92" fill="#D4A857" />
+            <Rect x={108} y={84} width={84} height={10} rx={3} fill="#B8903F" />
+            <Circle cx={150} cy={70} r={5} fill="#C4756B" />
           </G>
         )}
 
         {/* Party hat while celebrating */}
         {celebrate && (
           <>
-            <Polygon points="150,22 124,82 176,82" fill="#FF5A7A" />
-            <Rect x={135} y={54} width={30} height={7} rx={3.5} fill="#FFC800" />
-            <Circle cx={150} cy={20} r={9} fill="#1CA7EC" />
+            <Polygon points="150,22 124,82 176,82" fill="#C4756B" />
+            <Rect x={135} y={54} width={30} height={7} rx={3.5} fill="#E0B45E" />
+            <Circle cx={150} cy={20} r={9} fill="#7FA8C4" />
           </>
         )}
       </Svg>

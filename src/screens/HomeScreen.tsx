@@ -1,4 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import ActionArt from '../components/ActionArt';
 import { useEffect, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CATEGORY_STYLE, SHARE_ACTION, type KarmaAction } from '../actions';
@@ -123,9 +124,7 @@ export default function HomeScreen(props: Props) {
             </Pressable>
           </View>
           <View style={styles.ideaBody}>
-            <View style={[styles.ideaIcon, { backgroundColor: ideaStyle.color }]}>
-              <MaterialCommunityIcons name={idea.icon} size={24} color="#FFFFFF" />
-            </View>
+            <ActionArt action={idea} size={44} />
             <Text style={styles.ideaText}>{idea.title}</Text>
             <Pressable
               onPress={props.onLogIdea}
@@ -139,9 +138,7 @@ export default function HomeScreen(props: Props) {
         </View>
 
         <Pressable style={styles.share} onPress={props.onShare} accessibilityRole="button">
-          <View style={styles.shareIcon}>
-            <MaterialCommunityIcons name={SHARE_ACTION.icon} size={24} color="#FFFFFF" />
-          </View>
+          <ActionArt action={SHARE_ACTION} size={44} />
           <View style={styles.shareText}>
             <Text style={styles.shareTitle}>Share with a friend</Text>
             <Text style={styles.shareBody}>Spreading kindness counts too</Text>
