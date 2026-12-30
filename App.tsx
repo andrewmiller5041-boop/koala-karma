@@ -23,7 +23,7 @@ import {
 } from './src/engine';
 import { cancelReminders, refreshReminders, requestPermission } from './src/notifications';
 import { outfitForBadge } from './src/outfits';
-import { purchaseUnlock, restorePurchases } from './src/purchases';
+import { UNLOCK_PRICE_FALLBACK, fetchUnlockPrice, purchaseUnlock, restorePurchases } from './src/purchases';
 import { pickReaction } from './src/reactions';
 import { shareApp } from './src/share';
 import BadgesScreen from './src/screens/BadgesScreen';
@@ -76,6 +76,8 @@ export default function App() {
   // Development only: pretend the trial has run out, so the free tier can be seen
   // without waiting a week. Never reachable in a release build.
   const [devTrialOver, setDevTrialOver] = useState(false);
+  // The store's own localized price, so a buyer outside the US is not shown dollars.
+  const [unlockPrice, setUnlockPrice] = useState(UNLOCK_PRICE_FALLBACK);
   // Bumped when the app comes back to the foreground, so "today" stays current after midnight.
   const [now, setNow] = useState(() => new Date());
 
@@ -104,6 +106,14 @@ export default function App() {
       }
       setLoaded(true);
     })();
+  }, []);
+
+  useEffect(() => {
+    fetchUnlockPrice()
+      .then((price) => {
+        if (price) setUnlockPrice(price);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -352,7 +362,7 @@ export default function App() {
       </View>
     );
   } else if (!settings.onboarded) {
-    content = <OnboardingScreen initial={settings} onFinish={finishOnboarding} />;
+    content = <OnboardingScreen initial={settings} unlockPrice={unlockPrice} onFinish={finishOnboarding} />;
   } else {
     content = (
       <>
@@ -387,6 +397,7 @@ export default function App() {
           <PaywallScreen
             koalaName={settings.koalaName}
             outfit={settings.outfit}
+            unlockPrice={unlockPrice}
             message={purchaseMessage}
             onUnlock={unlock}
             onRestore={restore}
@@ -408,6 +419,7 @@ export default function App() {
             settings={settings}
             customActions={customActions}
             unlocked={unlocked}
+            unlockPrice={unlockPrice}
             limited={limited}
             trialDaysLeft={trialLeft}
             message={purchaseMessage}

@@ -13,7 +13,7 @@ Copy for the App Store Connect listing. Character limits are as I understand App
 | Primary category | Lifestyle |  |
 | Secondary category | Health & Fitness |  |
 | Price | Free, with an in-app purchase |  |
-| In-app purchase | Karma Koala Unlock, $4.99, non-consumable |  |
+| In-app purchase | Karma Koala Unlock, $4.99, non-consumable, product id `com.karmakoala.app.unlock` | Must match `UNLOCK_PRODUCT_ID` in `src/purchases.ts` |
 | Age rating | 4+ (no objectionable content) |  |
 | Support URL | Needed: a web page. Apple wants an http(s) URL here, so put koalakarmasupport@gmail.com on a support page in the `koala-karma-site` repo and link that |  |
 | Privacy policy URL | Needed: link to the hosted privacy policy |  |
@@ -72,7 +72,7 @@ Five screenshots, each with a short caption above the phone. Take them from the 
 
 ## App privacy and review notes
 
-**App Privacy section:** answer "No, we do not collect data from this app." This stays true as long as the app has no analytics, crash reporting or account sign-in. If you add RevenueCat for the purchase, check its documentation for what it collects and update these answers.
+**App Privacy section:** answer "No, we do not collect data from this app." This stays true as long as the app has no analytics, crash reporting or account sign-in. Purchases go through `expo-iap`, which talks to StoreKit directly with no third-party service in between, so the purchase flow adds nothing to disclose here. Swapping to a hosted service such as RevenueCat later would change that, and these answers would need revisiting.
 
 **Notes for the App Review team:**
 

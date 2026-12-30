@@ -33,11 +33,13 @@ The original SwiftUI version is saved on the `swift-version` branch.
 
 ## Before release: connect the $4.99 unlock
 
-`src/purchases.ts` is a placeholder and does not talk to the App Store yet. In a release build, the Unlock button shows "Purchases aren't available" until it's connected:
+`src/purchases.ts` talks to StoreKit through `expo-iap`. What is left is the App Store side:
 
-1. In App Store Connect, set the app's price to Free and create a non-consumable in-app purchase for $4.99.
-2. Add an in-app purchase library (for example RevenueCat's `react-native-purchases`) and use a development build, since Expo Go can't run purchases.
-3. Replace `purchaseUnlock` and `restorePurchases` with real calls.
+1. In App Store Connect, set the app's price to Free and create a non-consumable with the product id `com.karmakoala.app.unlock`, priced at $4.99. The id must match `UNLOCK_PRODUCT_ID` exactly or the store returns no product.
+2. Make a development build (`eas build --profile development`). Expo Go has no StoreKit, so purchases cannot run there.
+3. Test a sandbox purchase, then Restore purchase, on a real device.
+
+In Expo Go and the web preview the store cannot be reached, so a development build falls back to a simulated unlock and the price shows as $4.99. A release build never falls back: if the store is unreachable it reports an error rather than unlocking for free.
 
 ## Run it on your iPhone from Windows
 

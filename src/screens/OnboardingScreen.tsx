@@ -3,12 +3,20 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import Chips, { hourLabel } from '../components/Chips';
 import Koala from '../components/Koala';
 import { DAILY_GOAL_OPTIONS, TRIAL_DAYS } from '../engine';
-import { UNLOCK_PRICE } from '../purchases';
 import type { Settings } from '../storage';
 import { colors } from '../theme';
 
 /** First launch: meet the koala, name it, pick a daily goal and reminder time, start the free trial. */
-export default function OnboardingScreen({ initial, onFinish }: { initial: Settings; onFinish: (s: Settings) => void }) {
+export default function OnboardingScreen({
+  initial,
+  unlockPrice,
+  onFinish,
+}: {
+  initial: Settings;
+  /** The store's own localized price, or the fallback until it loads. */
+  unlockPrice: string;
+  onFinish: (s: Settings) => void;
+}) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const [goal, setGoal] = useState(initial.dailyGoal);
@@ -53,7 +61,7 @@ export default function OnboardingScreen({ initial, onFinish }: { initial: Setti
     },
     {
       title: `Your ${TRIAL_DAYS}-day free trial starts now`,
-      body: `Try everything free for ${TRIAL_DAYS} days. After that you can keep logging karma for free, and unlock the rest forever for ${UNLOCK_PRICE}, one time. No subscription.`,
+      body: `Try everything free for ${TRIAL_DAYS} days. After that you can keep logging karma for free, and unlock the rest forever for ${unlockPrice}, one time. No subscription.`,
       content: null,
       progress: 1,
     },

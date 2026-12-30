@@ -4,7 +4,6 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from
 import { CATEGORY_STYLE, SHARE_ACTION, type KarmaAction } from '../actions';
 import Chips, { hourLabel } from '../components/Chips';
 import { DAILY_GOAL_OPTIONS } from '../engine';
-import { UNLOCK_PRICE } from '../purchases';
 import type { Settings } from '../storage';
 import { SUPPORT_EMAIL, contactSupport } from '../support';
 import { colors } from '../theme';
@@ -13,6 +12,8 @@ type Props = {
   settings: Settings;
   customActions: KarmaAction[];
   unlocked: boolean;
+  /** The store's own localized price, or the fallback until it loads. */
+  unlockPrice: string;
   /** Free tier after the trial: goals and reminders need the unlock. */
   limited: boolean;
   trialDaysLeft: number;
@@ -37,7 +38,7 @@ const NUDGE_HOURS = [15, 16, 17, 18, 19, 20];
 const PROMPT_HOURS = [8, 9, 10, 11, 12];
 
 export default function SettingsScreen(props: Props) {
-  const { settings, limited, onChange } = props;
+  const { settings, limited, unlockPrice, onChange } = props;
   const [name, setName] = useState(settings.koalaName);
   // Set only if the phone has no mail app, so the address can be read and copied instead.
   const [showSupportEmail, setShowSupportEmail] = useState(false);
@@ -70,7 +71,7 @@ export default function SettingsScreen(props: Props) {
         <Text style={styles.section}>Daily goal</Text>
         <View style={styles.card}>
           {limited ? (
-            <LockedNote onUnlock={props.onUnlock} what="Daily and weekly goals" />
+            <LockedNote onUnlock={props.onUnlock} price={unlockPrice} what="Daily and weekly goals" />
           ) : (
             <>
               <Chips options={DAILY_GOAL_OPTIONS} value={settings.dailyGoal} onChange={(dailyGoal) => set({ dailyGoal })} />
@@ -82,7 +83,7 @@ export default function SettingsScreen(props: Props) {
         <Text style={styles.section}>Reminders</Text>
         <View style={styles.card}>
           {limited ? (
-            <LockedNote onUnlock={props.onUnlock} what="Reminders and the daily karma idea" />
+            <LockedNote onUnlock={props.onUnlock} price={unlockPrice} what="Reminders and the daily karma idea" />
           ) : (
             <>
               <View style={styles.row}>
@@ -156,7 +157,7 @@ export default function SettingsScreen(props: Props) {
                 </Text>
               )}
               <Pressable onPress={props.onUnlock} style={styles.unlock} accessibilityRole="button">
-                <Text style={styles.unlockText}>Unlock forever for {UNLOCK_PRICE}</Text>
+                <Text style={styles.unlockText}>Unlock forever for {unlockPrice}</Text>
               </Pressable>
             </>
           )}
@@ -193,11 +194,11 @@ export default function SettingsScreen(props: Props) {
 }
 
 /** Stands in for a setting that needs the one-time unlock. */
-function LockedNote({ what, onUnlock }: { what: string; onUnlock: () => void }) {
+function LockedNote({ what, price, onUnlock }: { what: string; price: string; onUnlock: () => void }) {
   return (
     <Pressable onPress={onUnlock} accessibilityRole="button">
       <Text style={styles.label}>{what} come with the unlock</Text>
-      <Text style={[styles.link, { marginTop: 6 }]}>Unlock for {UNLOCK_PRICE} ›</Text>
+      <Text style={[styles.link, { marginTop: 6 }]}>Unlock for {price} ›</Text>
     </Pressable>
   );
 }

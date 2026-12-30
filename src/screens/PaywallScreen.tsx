@@ -1,6 +1,5 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Koala from '../components/Koala';
-import { UNLOCK_PRICE } from '../purchases';
 import { colors } from '../theme';
 
 /**
@@ -12,6 +11,7 @@ import { colors } from '../theme';
 export default function PaywallScreen({
   koalaName,
   outfit,
+  unlockPrice,
   message,
   onUnlock,
   onRestore,
@@ -19,6 +19,8 @@ export default function PaywallScreen({
 }: {
   koalaName: string;
   outfit: string;
+  /** The store's own localized price, or the fallback until it loads. */
+  unlockPrice: string;
   message: string | null;
   onUnlock: () => void;
   onRestore: () => void;
@@ -61,7 +63,7 @@ export default function PaywallScreen({
 
       <View style={styles.bottom}>
         <Pressable style={styles.button} onPress={onUnlock} accessibilityRole="button">
-          <Text style={styles.buttonText}>Unlock for {UNLOCK_PRICE}</Text>
+          <Text style={styles.buttonText}>Unlock for {unlockPrice}</Text>
         </Pressable>
         <Pressable onPress={onRestore} hitSlop={10} accessibilityRole="button" style={{ marginTop: 14 }}>
           <Text style={styles.link}>Restore purchase</Text>

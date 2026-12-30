@@ -32,7 +32,7 @@ the old spelling, so do not "fix" them:
 - `src/engine.test.ts`: tests for those rules. Node runs TypeScript directly, so there is no test framework or transform to maintain. Tests import `./engine.ts` with the extension because that is what Node resolves, which is why tsconfig sets `allowImportingTsExtensions`
 - `src/storage.ts`: AsyncStorage keys and Settings defaults (on-device only)
 - `src/notifications.ts`: local reminders, rebuilt for the next 7 days on every change
-- `src/purchases.ts`: PLACEHOLDER for the $4.99 unlock, not connected to the App Store yet
+- `src/purchases.ts`: the $4.99 unlock through StoreKit via `expo-iap`. `UNLOCK_PRODUCT_ID` must match the non-consumable in App Store Connect. `requestPurchase` is event-based, so the listeners are bridged back into the promises `App.tsx` expects
 - `src/share.ts`: the share sheet for Share with a friend, and the PLACEHOLDER `APP_LINK`
 - `src/support.ts`: the support address and the Contact support mailto. Only this address ever ships; the owner's personal inbox is never used in the app or the docs
 - `src/outfits.ts`, `src/reactions.ts`, `src/components/` (Koala, Celebration, BadgeMedal, Chips), `src/screens/`
@@ -52,14 +52,14 @@ These are the latest decisions. Where `docs/product-spec.md` says something diff
 - Badges: 7 days, then every 30 days (30, 60, 90...). Each is earned once and kept. Month badges add 10 bonus points and a bigger celebration. Badges unlock outfits: bow (7), sunglasses (30), beanie (60), crown (90), flower (120).
 - Share with a friend: 10 karma, from a card on Home and a Tell a friend row in Settings. Earned every time, with no cap, but only when the share sheet reports a real share, so dismissing it earns nothing. `SHARE_ACTION` is deliberately kept out of `ACTIONS`, so it is not a tile in Log karma and never becomes the daily idea. Repeat sharing can run up karma, goals, the weekly goal and streaks: that is the decided behaviour, not a bug.
 - Reminders: goal nudge at a user-chosen hour (3 to 8 PM), only if under the goal; daily idea at 8 AM to noon. Tone is always cheerful, never guilt.
-- Pricing: free download, 7-day free trial from first launch, then a one-time $4.99 non-consumable unlock. No subscription.
+- Pricing: free download, 7-day free trial from first launch, then a one-time $4.99 non-consumable unlock. No subscription. The price shown in the app comes from the store itself (`fetchUnlockPrice`), so it is localized; `UNLOCK_PRICE_FALLBACK` covers the moment before it loads and the environments with no store.
 - After the trial: logging stays free forever. Free users can log any action and see today's points total, nothing more. The daily and weekly goals, the goal celebration, the streak, badges, outfits, history and reminders all need the unlock. The app is never fully locked, so the old full-screen paywall is now a screen the user can open and close.
 - Unlocking later rebuilds the streak and its badges from everything the user logged while free (`badgesFromHistory` in `src/engine.ts`), so free logging is never wasted. Past month bonuses are not paid out retroactively, since that would rewrite points in weeks already counted.
 - Style: no em dashes in any user-facing text or docs.
 
 ## Open items
 
-- Connect `src/purchases.ts` to a real in-app purchase library (for example RevenueCat) and test in a development build.
+- Create the non-consumable `com.karmakoala.app.unlock` in App Store Connect, then test a sandbox purchase and a restore in a development build. The code is written; only the store side and on-device testing are left.
 - Support email is koalakarmasupport@gmail.com, now filled into `docs/privacy.html` and reachable in the app from Settings, Contact support. The public copy in the `koala-karma-site` repo still needs the same edit, and App Store Connect needs a Support URL, which Apple wants as an http(s) page rather than a mailto link.
 - `APP_LINK` in `src/share.ts` is empty. The App Store link only exists once the app is in App Store Connect; until then the share goes out as a message with no link.
 - Not built yet: Home Screen widget, professional koala artwork.
