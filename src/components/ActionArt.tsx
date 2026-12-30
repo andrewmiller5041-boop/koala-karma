@@ -186,15 +186,20 @@ const SCENES: Record<string, ((p: U) => ReactNode) | undefined> = {
     </>
   ),
 
-  // A head with sound arriving at the ear.
+  // A head in profile with sound arriving at the ear. The nose and chin carry
+  // the silhouette, which a plain circle could not do at 44px.
   listen: ({ u }) => (
     <>
-      <Shadow cx={44} rx={24} />
-      <Circle cx={44} cy={48} r={26} fill={u('skin')} />
-      <Ellipse cx={36} cy={38} rx={8} ry={5} fill="#FFFFFF" opacity={0.2} />
-      <Ellipse cx={64} cy={50} rx={7} ry={9} fill="#917B72" />
-      <Path d="M 74 38 Q 82 50 74 62" stroke={LINE} strokeWidth={3} strokeLinecap="round" fill="none" />
-      <Path d="M 82 30 Q 94 50 82 70" stroke={LINE} strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.6} />
+      <Shadow cx={42} rx={26} cy={88} />
+      <Path
+        d="M 50 14 C 32 14 20 26 20 40 C 20 46 16 49 12 55 C 10 58 14 60 18 61 C 20 65 18 69 22 71 C 18 75 24 83 34 83 L 52 83 C 64 83 70 70 70 48 C 70 26 64 14 50 14 Z"
+        fill={u('skin')}
+      />
+      <Ellipse cx={34} cy={30} rx={9} ry={6} fill="#FFFFFF" opacity={0.18} transform="rotate(-25 34 30)" />
+      <Ellipse cx={58} cy={50} rx={7} ry={9} fill="#8E7870" />
+      <Path d="M 58 45 C 54 47 55 53 58 55" stroke="#6F5B54" strokeWidth={2.5} strokeLinecap="round" fill="none" />
+      <Path d="M 78 38 Q 86 50 78 62" stroke="#C4756B" strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.85} />
+      <Path d="M 87 30 Q 97 50 87 70" stroke="#C4756B" strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.5} />
     </>
   ),
 
