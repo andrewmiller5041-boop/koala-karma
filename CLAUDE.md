@@ -57,8 +57,38 @@ These are the latest decisions. Where `docs/product-spec.md` says something diff
 - Unlocking later rebuilds the streak and its badges from everything the user logged while free (`badgesFromHistory` in `src/engine.ts`), so free logging is never wasted. Past month bonuses are not paid out retroactively, since that would rewrite points in weeks already counted.
 - Style: no em dashes in any user-facing text or docs.
 
+## Testing the paid and free states
+
+Settings has a Developer card, rendered only when `__DEV__` is true so it can never
+reach a release build. It forces the trial expired and clears the unlock and badges.
+Without it the free tier cannot be seen for 7 days after a fresh install, since the
+trial start date is written to AsyncStorage on first launch.
+
+In Expo Go and the web preview the store cannot be reached, so buying falls back to a
+simulated unlock. Only a real development build exercises an actual sandbox purchase.
+
+## Android, if it ever becomes a target
+
+This is an iPhone app today. Android runs fine in Expo Go for development, and the web
+build runs anywhere, but four things stand between that and a real Android release:
+
+- `app.json` has no `android.package`. Required for any Android build; `com.karmakoala.app`
+  would match iOS.
+- `src/notifications.ts` never calls `setNotificationChannelAsync` and passes only `ios:`
+  permissions. Android 8 and up needs a channel or scheduled reminders silently never
+  appear. This is a real bug, not just missing config.
+- Purchases are App Store only. Android needs Google Play Billing, a separate product and
+  listing. Play is $25 once rather than $99 a year, but new personal accounts face a closed
+  testing requirement of roughly 12 testers for 14 days before publishing.
+- `Share.share` always resolves with `sharedAction` on Android, so it cannot tell a real
+  share from a dismissal. The 10 karma would be awarded either way, which barely matters
+  given sharing is uncapped by decision, but it is a genuine divergence.
+
 ## Open items
 
+- Reserve the name Karma Koala in App Store Connect, by registering the App ID
+  `com.karmakoala.app` and creating the app record. App Store names are unique and
+  first-come, and nothing else is reserved until this is done.
 - Create the non-consumable `com.karmakoala.app.unlock` in App Store Connect, then test a sandbox purchase and a restore in a development build. The code is written; only the store side and on-device testing are left.
 - Support email is koalakarmasupport@gmail.com, now filled into `docs/privacy.html` and reachable in the app from Settings, Contact support. The public copy in the `koala-karma-site` repo still needs the same edit, and App Store Connect needs a Support URL, which Apple wants as an http(s) page rather than a mailto link.
 - `APP_LINK` in `src/share.ts` is empty. The App Store link only exists once the app is in App Store Connect; until then the share goes out as a message with no link.
