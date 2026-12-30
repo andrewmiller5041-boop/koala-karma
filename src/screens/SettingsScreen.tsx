@@ -25,6 +25,12 @@ type Props = {
   /** Opens the unlock screen. */
   onUnlock: () => void;
   onBack: () => void;
+  /** Development-only state switcher. Null in release builds, where it never renders. */
+  dev: {
+    trialOver: boolean;
+    onToggleTrialOver: () => void;
+    onClearUnlock: () => void;
+  } | null;
 };
 
 const NUDGE_HOURS = [15, 16, 17, 18, 19, 20];
@@ -118,7 +124,7 @@ export default function SettingsScreen(props: Props) {
           )}
         </View>
 
-        <Text style={styles.section}>Koala Karma</Text>
+        <Text style={styles.section}>Karma Koala</Text>
         <View style={styles.card}>
           <Pressable style={styles.row} onPress={props.onShare} accessibilityRole="button">
             <Text style={styles.label}>Tell a friend</Text>
@@ -159,6 +165,28 @@ export default function SettingsScreen(props: Props) {
           </Pressable>
           {props.message && <Text style={styles.message}>{props.message}</Text>}
         </View>
+        {props.dev && (
+          <>
+            <Text style={styles.section}>Developer</Text>
+            <View style={styles.card}>
+              <Text style={styles.hint}>
+                Only in development builds, never in release. Use these to see the free tier without waiting out the
+                7-day trial.
+              </Text>
+              <View style={styles.row}>
+                <Text style={styles.label}>Pretend the trial is over</Text>
+                <Switch
+                  value={props.dev.trialOver}
+                  onValueChange={props.dev.onToggleTrialOver}
+                  trackColor={{ true: colors.accent }}
+                />
+              </View>
+              <Pressable onPress={props.dev.onClearUnlock} accessibilityRole="button">
+                <Text style={styles.link}>Clear the unlock and all badges</Text>
+              </Pressable>
+            </View>
+          </>
+        )}
       </ScrollView>
     </View>
   );

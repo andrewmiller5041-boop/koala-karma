@@ -1,5 +1,5 @@
 {
-  "name": "koala-karma",
+  "name": "karma-koala",
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {

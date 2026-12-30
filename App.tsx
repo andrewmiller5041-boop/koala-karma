@@ -73,6 +73,9 @@ export default function App() {
   const [lastLog, setLastLog] = useState<UndoableLog | null>(null);
   const [ideaShuffle, setIdeaShuffle] = useState(0);
   const [purchaseMessage, setPurchaseMessage] = useState<string | null>(null);
+  // Development only: pretend the trial has run out, so the free tier can be seen
+  // without waiting a week. Never reachable in a release build.
+  const [devTrialOver, setDevTrialOver] = useState(false);
   // Bumped when the app comes back to the foreground, so "today" stays current after midnight.
   const [now, setNow] = useState(() => new Date());
 
@@ -126,7 +129,7 @@ export default function App() {
    * Free tier: once the trial is over and the app isn't unlocked, logging karma stays
    * free forever. Everything built on the streak waits behind the one-time unlock.
    */
-  const limited = !unlocked && trialLeft === 0;
+  const limited = !unlocked && (trialLeft === 0 || (__DEV__ && devTrialOver));
   // Nothing in the free tier should be left on screen if the trial runs out mid-session.
   const visibleScreen: Screen = limited && (screen === 'history' || screen === 'badges') ? 'home' : screen;
 
@@ -412,6 +415,20 @@ export default function App() {
             onRemoveCustom={removeCustom}
             onShare={shareWithFriend}
             onUnlock={() => setScreen('paywall')}
+            dev={
+              __DEV__
+                ? {
+                    trialOver: devTrialOver,
+                    onToggleTrialOver: () => setDevTrialOver((on) => !on),
+                    onClearUnlock: () => {
+                      setUnlocked(false);
+                      saveUnlocked(false);
+                      setBadges([]);
+                      saveBadges([]);
+                    },
+                  }
+                : null
+            }
             onRestore={restore}
             onBack={() => setScreen('home')}
           />

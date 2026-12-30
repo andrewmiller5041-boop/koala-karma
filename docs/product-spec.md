@@ -1,15 +1,15 @@
-# Koala Karma: product spec
+# Karma Koala: product spec
 
 Dec 16, 2026 · @Andrew Miller
 
 ## Overview
 
-Koala Karma is a simple iPhone app that rewards everyday kindness, to others and to yourself, with karma points. Every point makes a cute koala avatar happier and brightens the glow behind it. Daily goals and Duolingo-style streaks keep people coming back.
+Karma Koala is a simple iPhone app that rewards everyday kindness, to others and to yourself, with karma points. Every point makes a cute koala avatar happier and brightens the glow behind it. Daily goals and Duolingo-style streaks keep people coming back.
 
 - **Platform:** iPhone (iOS)
 - **Price:** $4.99
 - **Core loop:** get a gentle reminder, do something kind, tap to log it, watch the koala light up
-- **Working name:** Koala Karma (placeholder)
+- **Working name:** Karma Koala (placeholder)
 
 ## Karma actions
 
@@ -155,6 +155,6 @@ and wins wherever it and this document disagree.
 - [x] **How many daytime kindness prompts, and at what times?** One daily karma idea,
   at a user-chosen hour from 8 AM to noon, plus the goal nudge between 3 and 8 PM
   that is only sent when the user is still under their goal.
-- [x] **Final app name?** Koala Karma.
+- [x] **Final app name?** Karma Koala.
 - [x] **Pricing?** Free download with a 7-day trial, then a one-time $4.99 unlock. After
   the trial, logging karma stays free forever.

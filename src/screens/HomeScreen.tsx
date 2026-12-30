@@ -52,7 +52,7 @@ export default function HomeScreen(props: Props) {
             <Text style={styles.topLink}>History</Text>
           </Pressable>
         )}
-        <Text style={styles.title}>Koala Karma</Text>
+        <Text style={styles.title}>Karma Koala</Text>
         <Pressable onPress={props.onSettings} hitSlop={12} accessibilityRole="button">
           <Text style={styles.topLink}>Settings</Text>
         </Pressable>

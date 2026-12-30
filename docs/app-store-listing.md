@@ -1,4 +1,4 @@
-# Koala Karma App Store listing
+# Karma Koala App Store listing
 
 Dec 16, 2026 · @Andrew Miller
 
@@ -8,12 +8,12 @@ Copy for the App Store Connect listing. Character limits are as I understand App
 
 | Field | Value | Limit |
 | --- | --- | --- |
-| App name | Koala Karma | 30 characters |
+| App name | Karma Koala | 30 characters |
 | Subtitle | Do good. Watch your koala glow | 30 characters (this is exactly 30) |
 | Primary category | Lifestyle |  |
 | Secondary category | Health & Fitness |  |
 | Price | Free, with an in-app purchase |  |
-| In-app purchase | Koala Karma Unlock, $4.99, non-consumable |  |
+| In-app purchase | Karma Koala Unlock, $4.99, non-consumable |  |
 | Age rating | 4+ (no objectionable content) |  |
 | Support URL | Needed: a web page. Apple wants an http(s) URL here, so put koalakarmasupport@gmail.com on a support page in the `koala-karma-site` repo and link that |  |
 | Privacy policy URL | Needed: link to the hosted privacy policy |  |
@@ -26,7 +26,7 @@ Small acts of kindness add up. Log the good you do each day, build your streak, 
 
 **Description:**
 
-Koala Karma turns everyday kindness into a happy little habit.
+Karma Koala turns everyday kindness into a happy little habit.
 
 Hold a door. Text a friend. Drink some water. Volunteer at a food bank. Every kind, healthy or generous thing you do earns karma points, and your koala gets happier and glows brighter with each one.
 
@@ -44,7 +44,7 @@ STAY MOTIVATED
 - Outfits for your koala, unlocked by your badges
 - A fresh karma idea every day when you're not sure what to do
 - Gentle reminders, only when you're still under your goal
-- 10 karma for sharing Koala Karma with a friend
+- 10 karma for sharing Karma Koala with a friend
 
 PRIVATE BY DESIGN No account, no ads, no tracking. Everything stays on your phone.
 
@@ -76,7 +76,7 @@ Five screenshots, each with a short caption above the phone. Take them from the 
 
 **Notes for the App Review team:**
 
-Koala Karma stores all data on the device. There is no account or login. The app includes a 7-day free trial. When the trial ends the app is not locked: users can still log their karma and see each day's total for free, with no time limit. The one-time $4.99 non-consumable unlock adds the daily and weekly goals, the streak, badges, koala outfits, full history and reminders. Notifications are local reminders only.
+Karma Koala stores all data on the device. There is no account or login. The app includes a 7-day free trial. When the trial ends the app is not locked: users can still log their karma and see each day's total for free, with no time limit. The one-time $4.99 non-consumable unlock adds the daily and weekly goals, the streak, badges, koala outfits, full history and reminders. Notifications are local reminders only.
 
 **Still open before submitting:**
 

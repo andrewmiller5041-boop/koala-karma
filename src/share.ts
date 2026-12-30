@@ -11,7 +11,7 @@ import { Share } from 'react-native';
 export const APP_LINK = '';
 
 const MESSAGE =
-  "I've been using Koala Karma to keep track of the kind things I do each day, and my koala is very happy about it. Want to join me?";
+  "I've been using Karma Koala to keep track of the kind things I do each day, and my koala is very happy about it. Want to join me?";
 
 /**
  * Opens the share sheet and reports whether something was actually shared.
@@ -19,7 +19,7 @@ const MESSAGE =
  */
 export async function shareApp(): Promise<boolean> {
   const message = APP_LINK ? `${MESSAGE} ${APP_LINK}` : MESSAGE;
-  const content = APP_LINK ? { message, url: APP_LINK, title: 'Koala Karma' } : { message, title: 'Koala Karma' };
-  const result = await Share.share(content, { subject: 'Koala Karma', dialogTitle: 'Share Koala Karma' });
+  const content = APP_LINK ? { message, url: APP_LINK, title: 'Karma Koala' } : { message, title: 'Karma Koala' };
+  const result = await Share.share(content, { subject: 'Karma Koala', dialogTitle: 'Share Karma Koala' });
   return result.action === Share.sharedAction;
 }

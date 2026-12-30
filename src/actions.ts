@@ -76,7 +76,7 @@ export const ACTIONS: KarmaAction[] = [
  */
 export const SHARE_ACTION: KarmaAction = {
   id: 'share-app',
-  title: 'Share Koala Karma with a friend',
+  title: 'Share Karma Koala with a friend',
   category: 'Kindness',
   points: 10,
   icon: 'account-multiple-plus',

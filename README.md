@@ -1,4 +1,4 @@
-# Koala Karma
+# Karma Koala
 
 A simple iPhone app that rewards everyday kindness. Log an act of kindness, health or charity and your koala gets happier and the glow behind it brightens. Built with Expo (React Native + TypeScript), so it can be developed and built from Windows without a Mac.
 

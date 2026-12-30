@@ -1,10 +1,22 @@
-# Koala Karma
+# Karma Koala
 
 @AGENTS.md
 
 ## What this is
 
-Koala Karma is an iPhone app (Expo / React Native, TypeScript) that rewards everyday kindness. Users log acts of Kindness, Health or Charity, earn karma points toward goals, build streaks and badges, and a koala avatar gets happier, reacts to each log and celebrates. The owner develops on Windows, so iOS builds go through Expo's cloud build service (EAS), never local Xcode. The original SwiftUI version is kept on the `swift-version` branch.
+Karma Koala is an iPhone app (Expo / React Native, TypeScript) that rewards everyday kindness. Users log acts of Kindness, Health or Charity, earn karma points toward goals, build streaks and badges, and a koala avatar gets happier, reacts to each log and celebrates. The owner develops on Windows, so iOS builds go through Expo's cloud build service (EAS), never local Xcode. The original SwiftUI version is kept on the `swift-version` branch.
+
+## Naming
+
+The app was renamed from Koala Karma to Karma Koala. Three things deliberately keep
+the old spelling, so do not "fix" them:
+
+- AsyncStorage keys in `src/storage.ts` are still `koala.*`. Renaming them would make
+  every existing install look empty, and they are internal, not user-facing.
+- The support address is still koalakarmasupport@gmail.com. A Gmail address cannot be
+  renamed, so this stays until someone makes a new account and swaps `src/support.ts`.
+- The GitHub repos are still `koala-karma` and `koala-karma-site`. Docs refer to them
+  by their real names; update the docs only when the repos are actually renamed.
 
 ## Commands
 
