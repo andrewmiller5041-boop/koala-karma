@@ -34,6 +34,12 @@
       ],
       "expo-font",
       "expo-iap"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "c9d0e2a5-1ab1-4f61-a807-b61fd4608108"
+      }
+    },
+    "owner": "newfamily728s-team"
   }
 }
